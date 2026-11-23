@@ -350,6 +350,8 @@ body.pdfmode::after{display:none!important}
 <div id="pdfSrcInfo" style="font-size:13px;color:var(--mu);margin:6px 0"></div>
 <label>หมวดที่จะส่งออก</label>
 <select id="pdfScope" style="width:100%"><option value="both">ทั้งสองหมวด (ชำรุด + ตามวาระ)</option><option value="defect">เฉพาะมิเตอร์ชำรุด</option><option value="periodic">เฉพาะมิเตอร์ตามวาระ</option></select>
+<label style="margin-top:10px">นับรายการตามวันที่</label>
+<select id="pdfBasis" style="width:100%"><option value="rec">วันที่บันทึกข้อมูล (ตรงกับวันที่บนฟอร์ม)</option><option value="swap">วันที่สับเปลี่ยน (ที่กรอกในแอป)</option></select>
 <label style="margin-top:10px">รายวัน</label>
 <input type="date" id="pdfDay" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;color-scheme:light dark">
 <div class="row" style="margin-top:8px"><button id="pdfDayBtn" class="sec">📄 ส่งออก PDF รายวัน</button></div>
@@ -840,14 +842,18 @@ async function pdfPrep(){
   if(!cfgOK()){pmsg("ยังไม่ได้เชื่อมข้อมูลทีม ดูหัวข้อ ⚙️ ด้านล่างสุดของหน้านี้","m-warn");return false}
   const ok=await loadTeam();if(!ok)pmsg("โหลดข้อมูลทีมไม่สำเร็จ","m-warn");return ok;
 }
+function recDay(r){const m=String(r.time||"").match(/^(\d{4}-\d{2}-\d{2})/);return m?m[1]:(r.date||"")}
+function pdfDayOf(r){return $("pdfBasis").value==="swap"?String(r.date||"").slice(0,10):recDay(r)}
+function pdfMonOf(r){return pdfDayOf(r).slice(0,7)}
 function pdfOpts(){
   const sel=$("pdfMon");if(!sel)return;
-  const cnt={};pdfPool().forEach(r=>{const k=monKey(r);if(k)cnt[k]=(cnt[k]||0)+1});
+  const cnt={};pdfPool().forEach(r=>{const k=pdfMonOf(r);if(k)cnt[k]=(cnt[k]||0)+1});
   const keys=Object.keys(cnt).sort().reverse(),cur=sel.value;
   sel.innerHTML=keys.length?keys.map(k=>'<option value="'+k+'">'+monLabel(k)+" ("+cnt[k]+" ฉบับ)</option>").join(""):'<option value="">(ยังไม่มีข้อมูล)</option>';
   if(keys.includes(cur))sel.value=cur;
 }
 $("pdfScope").onchange=pdfOpts;
+$("pdfBasis").onchange=pdfOpts;
 function setSub(k){
   document.querySelectorAll("#subTabs button").forEach(b=>b.classList.toggle("on",b.dataset.sub===k));
   $("swMain").classList.toggle("hide",k!=="main");$("swPdf").classList.toggle("hide",k!=="pdf");
@@ -867,14 +873,17 @@ $("pdfDay").value=todayISO();
 $("pdfDayBtn").onclick=async()=>{
   const d=$("pdfDay").value;if(!d){pmsg("เลือกวันที่ก่อน","m-warn");return}
   if(!await pdfPrep())return;
-  const L=pdfPool().filter(r=>r.date===d);
-  if(!L.length){pmsg("ไม่มีรายการของวันที่ "+fmtDate(d),"m-warn");return}
+  const L=pdfPool().filter(r=>pdfDayOf(r)===d);
+  if(!L.length){
+    const cnt={};pdfPool().forEach(r=>{const k=pdfDayOf(r);if(k)cnt[k]=(cnt[k]||0)+1});
+    const ks=Object.keys(cnt).sort().reverse().slice(0,6);
+    pmsg("ไม่มีรายการของวันที่ "+fmtDate(d)+(ks.length?" · วันที่ที่มีข้อมูล: "+ks.map(k=>fmtDate(k)+" ("+cnt[k]+")").join(", "):" · ยังไม่มีข้อมูลในแหล่งที่เลือก"),"m-warn");return}
   $("pdfMsg").style.display="none";openPdf(L,"แบบฟอร์มมิเตอร์_"+d+"_"+L.length+"ฉบับ");
 };
 $("pdfMonBtn").onclick=async()=>{
   const k=$("pdfMon").value;if(!k){pmsg("ยังไม่มีข้อมูลให้ส่งออก","m-warn");return}
   if(!await pdfPrep())return;
-  const L=pdfPool().filter(r=>monKey(r)===k);
+  const L=pdfPool().filter(r=>pdfMonOf(r)===k);
   if(!L.length){pmsg("ไม่มีรายการของเดือนนี้","m-warn");return}
   $("pdfMsg").style.display="none";openPdf(L,"แบบฟอร์มมิเตอร์_"+k+"_"+L.length+"ฉบับ");
 };
@@ -979,13 +988,19 @@ $("sCfgSave").onclick=async()=>{
 $("sSyncNow").onclick=()=>syncPending(false);
 twoTap("sSyncOld","⬆️ ส่งรายการเก่าทั้งหมดขึ้นชีต",()=>{swapList.forEach(r=>{if(!r.id)r.id=newId();if(r.synced===undefined)r.synced=false});swSave();syncPending(false)});
 let teamLoaded=false;
+function normIso(v,withTime){
+  if(typeof v!=="string"||!/^\d{4}-\d{2}-\d{2}T/.test(v))return v;
+  const d=new Date(v);if(isNaN(d))return v;
+  const p=n=>String(n).padStart(2,"0");
+  return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+(withTime?" "+p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds()):"");
+}
 async function loadTeam(){
   const setI=x=>{$("sSrcInfo").textContent=x;if($("pdfSrc").value==="team")$("pdfSrcInfo").textContent=x};
   setI("กำลังโหลดข้อมูลทีม...");
   let ok=false;
   try{
     const j=await postSync({action:"list"});
-    teamList=(j.rows||[]).map(r=>Object.assign({},r,{cause:r.cause||"",note:r.note||"",kind:r.kind||"defect"}));
+    teamList=(j.rows||[]).map(r=>Object.assign({},r,{cause:r.cause||"",note:r.note||"",kind:r.kind||"defect",date:normIso(r.date,false),time:normIso(r.time,true)}));
     teamLoaded=true;ok=true;
     setI("ข้อมูลทั้งทีม "+teamList.length+" รายการ · โหลดเมื่อ "+nowStr().slice(11,16));
   }catch(e){setI("โหลดข้อมูลทีมไม่สำเร็จ: "+errMsg(e));teamList=[];teamLoaded=false}
