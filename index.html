@@ -418,9 +418,10 @@ button.sec{background:rgba(255,255,255,.7);border:2px solid var(--ac);border-bot
 <label>หมวดที่จะส่งออก</label>
 <select id="pdfScope" style="width:100%"><option value="both">ทั้งสองหมวด (ชำรุด + ตามวาระ)</option><option value="defect">เฉพาะมิเตอร์ชำรุด</option><option value="periodic">เฉพาะมิเตอร์ตามวาระ</option></select>
 <label style="margin-top:10px">นับรายการตามวันที่</label>
-<select id="pdfBasis" style="width:100%"><option value="rec">วันที่บันทึกข้อมูล (ตรงกับวันที่บนฟอร์ม)</option><option value="swap">วันที่สับเปลี่ยน (ที่กรอกในแอป)</option></select>
+<select id="pdfBasis" style="width:100%"><option value="rec">วันที่บันทึกข้อมูล (ตรงกับฟอร์ม)</option><option value="swap">วันที่สับเปลี่ยน (ที่กรอกในแอป)</option></select>
 <label style="margin-top:10px">รายวัน</label>
 <input type="date" id="pdfDay" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;color-scheme:light dark">
+<div id="pdfDayInfo" style="font-size:15px;font-weight:700;margin-top:8px"></div>
 <div class="row" style="margin-top:8px"><button id="pdfDayBtn" class="sec">📄 ส่งออก PDF รายวัน</button></div>
 <label style="margin-top:10px">รายเดือน</label>
 <select id="pdfMon" style="width:100%"></select>
@@ -919,7 +920,17 @@ function pdfOpts(){
   const keys=Object.keys(cnt).sort().reverse(),cur=sel.value;
   sel.innerHTML=keys.length?keys.map(k=>'<option value="'+k+'">'+monLabel(k)+" ("+cnt[k]+" ฉบับ)</option>").join(""):'<option value="">(ยังไม่มีข้อมูล)</option>';
   if(keys.includes(cur))sel.value=cur;
+  pdfDayInfo();
 }
+function pdfDayInfo(){
+  const d=$("pdfDay").value,btn=$("pdfDayBtn"),info=$("pdfDayInfo");if(!btn||!info)return;
+  if(!d){info.textContent="";btn.textContent="📄 ส่งออก PDF รายวัน";return}
+  const n=pdfPool().filter(r=>pdfDayOf(r)===d).length;
+  btn.textContent=n?"📄 ส่งออก PDF รายวัน ("+n+" ฉบับ)":"📄 ส่งออก PDF รายวัน";
+  info.textContent=n?("📑 วันที่ "+fmtDate(d)+" มี "+n+" ฉบับ"):("วันที่ "+fmtDate(d)+" ยังไม่มีรายการ");
+  info.style.color=n?"var(--ok)":"var(--warn)";
+}
+$("pdfDay").addEventListener("input",pdfDayInfo);$("pdfDay").addEventListener("change",pdfDayInfo);
 $("pdfScope").onchange=pdfOpts;
 $("pdfBasis").onchange=pdfOpts;
 function setSub(k){
