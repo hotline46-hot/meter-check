@@ -207,6 +207,45 @@ button.sec{background:rgba(255,255,255,.7);border:2px solid var(--ac);border-bot
 :root[data-theme="dark"] .mtabs button{color:#e5c9ff}
 :root[data-theme="dark"] .mtabs button.on{color:#fff}
 :root[data-theme="dark"] button.sec{background:rgba(33,21,46,.75);color:#e5c9ff;border-color:#c39be8;border-bottom-color:#c39be8}
+
+/* ===== กรอกอัตโนมัติ (วางข้อความ / อ่านภาพ OCR) ===== */
+.autof>summary{font-weight:800;font-size:18px;color:var(--ac);cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px}
+.autof>summary::-webkit-details-marker{display:none}
+.autof>summary::after{content:"▾";margin-left:auto;font-size:20px;transition:transform .2s}
+.autof[open]>summary::after{transform:rotate(180deg)}
+.autof[open]>summary{margin-bottom:10px}
+#aiText{width:100%;box-sizing:border-box;padding:10px 12px;font:inherit;resize:vertical}
+.aibusy{display:flex;align-items:center;gap:10px;margin-top:10px;font-weight:700;color:var(--ac)}
+.aibusy.hide{display:none}
+.aibusy i{width:22px;height:22px;border-radius:50%;border:4px solid var(--bd);border-top-color:var(--gold);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.airev{margin-top:12px;padding:12px;border-radius:18px;border:3px dashed var(--gold);background:rgba(242,183,5,.12)}
+.airev .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.airev .g2.one{grid-template-columns:1fr}
+.aiwarn{font-size:14px;font-weight:700;color:#b3261e;margin:6px 0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .aiwarn{color:#ff9aa5}}
+
+/* ===== ป๊อปอัพหลังบันทึก ===== */
+.spback{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(25,10,45,.58);backdrop-filter:blur(3px);animation:fadein .2s}
+.spback.hide{display:none}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes popin{0%{transform:translateY(30px) scale(.9);opacity:0}100%{transform:none;opacity:1}}
+.spcard{position:relative;width:100%;max-width:430px;max-height:100%;overflow:auto;background:#fff;color:var(--tx);border-radius:30px;padding:88px 20px 16px;border:4px solid var(--gold);box-shadow:0 18px 40px rgba(0,0,0,.4);animation:popin .32s cubic-bezier(.2,1.3,.4,1)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .spcard{background:#21152e}}
+.spcheck{position:absolute;top:14px;left:50%;transform:translateX(-50%);width:66px;height:66px;border-radius:50%;background:linear-gradient(135deg,#3fb56b,#1f7a4c);color:#fff;font-size:40px;font-weight:900;display:grid;place-items:center;border:5px solid #fff;box-shadow:0 6px 14px rgba(31,122,76,.5);animation:bounce .5s .15s both}
+.spcheck.warn{background:linear-gradient(135deg,#f2b705,#d98a00)}
+@keyframes bounce{0%{transform:translateX(-50%) scale(0)}70%{transform:translateX(-50%) scale(1.15)}100%{transform:translateX(-50%) scale(1)}}
+.spx{position:absolute;top:8px;right:10px;min-height:40px!important;width:40px;padding:0!important;border-radius:50%!important;background:transparent!important;color:var(--mu)!important;border:0!important;box-shadow:none!important;font-size:20px}
+.spcard h3{margin:0;text-align:center;font-size:24px;font-weight:800;color:var(--ac)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .spcard h3{color:#e5c9ff}}
+.spkind{text-align:center;font-weight:700;color:var(--mu);margin:2px 0 10px}
+.sprow{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px dashed var(--bd);font-size:16px}
+.sprow span{color:var(--mu);flex:0 0 auto}.sprow b{text-align:right;overflow-wrap:anywhere}
+.spwarn{background:#fff6c9;border:2px dashed #e0b400;border-radius:14px;padding:8px 12px;font-size:14px;font-weight:700;color:#5a4300;margin:10px 0 0}
+.spsync{text-align:center;font-weight:700;font-size:15px;margin:12px 0;color:var(--ac)}
+#spNext{width:100%;margin-bottom:8px}
+.spchk{display:flex;align-items:center;gap:8px;justify-content:center;font-size:13px;color:var(--mu);margin-top:12px;font-weight:600}
+.spchk input{width:20px;height:20px;min-height:0}
 </style>
 </head>
 <body>
@@ -347,6 +386,24 @@ button.sec{background:rgba(255,255,255,.7);border:2px solid var(--ac);border-bot
 <div class="mtabs" id="subTabs" style="margin-top:4px"><button data-sub="main" class="on"><span>📝</span>บันทึกงาน / รายการ</button><button data-sub="pdf"><span>📄</span>ส่งออกแบบฟอร์ม PDF</button></div>
 <div id="swMain">
 <div class="mtabs" id="kindTabs" style="margin-top:4px"><button data-k="defect" class="on"><span>🔴</span>มิเตอร์ชำรุด</button><button data-k="periodic"><span>📅</span>มิเตอร์ตามวาระ</button></div>
+<details class="card autof" id="autoCard"><summary>✨ กรอกอัตโนมัติ · วางข้อความ หรือ อัปโหลดภาพ</summary>
+<div style="font-size:14px;color:var(--mu);margin-bottom:8px">ช่วยกรอกเฉพาะ <b>CA · PEA Meter · ชื่อ · ที่อยู่</b> ส่วนสาเหตุ หน่วยมิเตอร์ และข้อมูลมิเตอร์ใหม่ ให้เลือก/กรอกเอง</div>
+<label>📋 วางข้อความจากหน้าระบบ (อ่านในเครื่อง ข้อมูลไม่ถูกส่งออก)</label>
+<textarea id="aiText" rows="4" placeholder="คัดลอกข้อความจากหน้าระบบมาวางที่นี่"></textarea>
+<div class="row" style="margin-top:8px"><button type="button" id="aiTextBtn">🔍 อ่านจากข้อความ</button><button type="button" class="sec" id="aiTextClr">ล้าง</button></div>
+<label style="margin-top:14px">📷 หรืออัปโหลดภาพหน้าจอ <span style="font-weight:500">(อ่านตัวหนังสือฟรี ผ่าน Google · ต้องมีอินเทอร์เน็ต)</span></label>
+<div class="row"><label class="phbtn">📷 ถ่ายรูป<input type="file" accept="image/*" capture="environment" id="aiImgCam" hidden></label><label class="phbtn sec">🖼️ เลือกภาพ<input type="file" accept="image/*" id="aiImgGal" hidden></label></div>
+<div style="font-size:13px;color:var(--mu);margin-top:6px">ภาพจะถูกอัปโหลดชั่วคราวไปที่ Google Drive ของเจ้าของสคริปต์เพื่ออ่านตัวหนังสือ แล้วลบทิ้งทันที (ไม่ส่งให้บริการอื่น) · ถ้าอ่านผิด แก้ในหน้าตรวจก่อนกรอกได้</div>
+<div id="aiBusy" class="aibusy hide"><i></i><span>กำลังอ่านตัวหนังสือจากภาพ...</span></div>
+<div id="aiRev" class="airev hide">
+<div style="font-weight:800;color:var(--ac);margin-bottom:6px">👀 ตรวจก่อนกรอก <span id="aiSrc" style="font-weight:500;font-size:13px"></span></div>
+<div class="g2 one"><div><label>CA</label><input type="text" id="aiCA" inputmode="numeric" autocomplete="off"></div><div><label>PEA Meter (เลขมิเตอร์เดิม)</label><input type="text" id="aiPea" autocomplete="off"></div></div>
+<label style="margin-top:8px">ชื่อ-สกุล</label><input type="text" id="aiName" autocomplete="off">
+<div class="g2" style="margin-top:8px"><div><label>บ้านเลขที่</label><input type="text" id="aiHouse" autocomplete="off"></div><div><label>หมู่</label><input type="text" id="aiMoo" inputmode="numeric" autocomplete="off"></div></div>
+<label style="margin-top:8px">ตำบล</label><input type="text" id="aiTambon" autocomplete="off">
+<div id="aiWarn"></div>
+<div class="row" style="margin-top:10px"><button type="button" id="aiApply">✅ ใส่ลงฟอร์ม</button><button type="button" class="sec" id="aiCancel">ยกเลิก</button></div>
+</div></details>
 <div class="card swstep"><h2 id="sTitle">🔧 งานสับเปลี่ยน · มิเตอร์ชำรุด</h2>
 <div id="sEditBar" class="hide" style="margin:0 0 10px;padding:10px;border-radius:12px;border:2px solid var(--gold);background:var(--bg)"><div style="font-weight:700">✏️ กำลังแก้ไขรายการที่ <span id="sEditNo"></span></div><div style="font-size:13px;color:var(--mu)">แก้ไขแล้วกด “บันทึกการแก้ไข” ด้านล่าง</div><button id="sEditCancel" class="sec" style="margin-top:8px;width:100%">ยกเลิกการแก้ไข</button></div>
 <div id="sHint" style="font-size:14px;color:var(--mu)">กรอกข้อมูลมิเตอร์เดิมและมิเตอร์ใหม่ แล้วกดบันทึก เมื่อครบส่งออก Excel ได้</div>
@@ -392,6 +449,7 @@ button.sec{background:rgba(255,255,255,.7);border:2px solid var(--ac);border-bot
 <div class="row" style="margin-top:8px"><button id="sClr" class="sec">ล้างฟอร์ม</button></div>
 <div id="sMsg" style="display:none"></div>
 <div id="sSync" style="font-size:13px;color:var(--mu);text-align:center;margin-top:8px"></div>
+<label class="spchk" style="margin-top:10px"><input type="checkbox" id="popPref" checked> แสดงหน้าต่างสรุปหลังบันทึก</label>
 </div>
 <div class="card"><h2>📊 สรุปรายเดือน</h2>
 <label>แหล่งข้อมูล</label><select id="sSrc" style="width:100%"><option value="local">📱 ข้อมูลเครื่องนี้</option><option value="team">🌐 ข้อมูลทั้งทีม</option></select>
@@ -445,6 +503,16 @@ button.sec{background:rgba(255,255,255,.7);border:2px solid var(--ac);border-bot
 </div>
 </main>
 
+<div id="savePop" class="spback hide" role="dialog" aria-modal="true" aria-labelledby="spTitle">
+<div class="spcard"><div class="spcheck" id="spIcon">✓</div>
+<button type="button" class="spx" id="spClose" aria-label="ปิด">✕</button>
+<h3 id="spTitle">บันทึกสำเร็จ</h3><div class="spkind" id="spKind"></div>
+<div id="spRows"></div><div id="spWarn"></div>
+<div class="spsync" id="spSync"></div>
+<button type="button" id="spNext">➕ บันทึกรายการถัดไป</button>
+<div class="row"><button type="button" class="sec" id="spPdf">📄 ออกฟอร์ม PDF</button><button type="button" class="sec" id="spEdit">✏️ แก้ไขรายการนี้</button></div>
+<label class="spchk"><input type="checkbox" id="spShow" checked> แสดงหน้าต่างนี้ทุกครั้งที่บันทึก</label>
+</div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="pdfView" class="hide"><div class="pvbar"><b id="pvCount"></b><button id="pvPrint">🖨️ บันทึกเป็น PDF</button><button id="pvClose" class="x">✖ ปิด</button></div><div class="pvhint">กด “บันทึกเป็น PDF” แล้วเลือกปลายทางเป็น <b>บันทึกเป็น PDF</b> (Android) หรือกดปุ่มแชร์ในหน้าพิมพ์ (iPhone)</div><div class="pvbox" id="pvBox"><div class="pvwrap" id="pvPages"></div></div></div>
 <div id="pv"><img alt=""></div>
@@ -812,7 +880,9 @@ $("sSave").onclick=async()=>{
   if(phErr)smsg(head+" แต่เก็บรูปในเครื่องไม่ได้ ลองถ่ายใหม่","m-warn");
   else if(miss.length)smsg(head+" · ยังไม่มีรูปมิเตอร์คู่","m-warn");
   else smsg(head,"m-ok");
-  swapRender();$("sCA").focus();syncPending(true);
+  swapRender();
+  const sp=syncPending(true);
+  showSavePop(rec,{was:was,no:no,phErr:phErr,noPhoto:miss.length>0},sp);
 };
 $("sClr").onclick=()=>{resetForm();$("sMsg").style.display="none"};
 $("sList").onclick=e=>{
@@ -994,6 +1064,130 @@ $("heroSync").onclick=()=>{
   if(!n){toast("ส่งครบแล้ว ไม่มีรายการค้าง","m-ok");return}
   toast("กำลังส่งข้อมูลที่ค้าง...","m-warn");syncPending(false);
 };
+
+/* ===== กรอกอัตโนมัติ: วางข้อความ (อ่านในเครื่อง) + อ่านภาพ OCR ฟรีผ่านสคริปต์ทีม (Google Drive) ===== */
+const AI_PREFIX="นางสาว|นาง|นาย|น\\.ส\\.|ด\\.ช\\.|ด\\.ญ\\.|เด็กชาย|เด็กหญิง";
+function normName(s){return String(s||"").replace(/\s+/g," ").trim().replace(new RegExp("^("+AI_PREFIX+")\\s+"),"$1")}
+function parseAddr(a,out){
+  a=String(a||"").replace(/\s+/g," ").trim();
+  let m=a.match(/(?:ม\.|หมู่ที่|หมู่)\s*(\d+)/);if(m)out.moo=m[1];
+  m=a.match(/(?:ต\.|ตำบล)\s*(.+?)(?=\s+(?:อ\.|อำเภอ)|\s*$)/);if(m)out.tambon=m[1].trim();
+  m=a.match(/(?:อ\.|อำเภอ)\s*(.+?)(?=\s+(?:จ\.|จังหวัด)|\s*$)/);if(m)out.amphoe=m[1].trim();
+  m=a.match(/(?:จ\.|จังหวัด)\s*([^\s\d]+)/);if(m)out.changwat=m[1];
+  const i=a.search(/(?:ม\.|หมู่ที่|หมู่|ต\.|ตำบล)/);
+  out.house=(i>=0?a.slice(0,i):"").replace(/^(?:บ้านเลขที่|เลขที่)\s*/,"").trim();
+}
+function parseSysText(raw){
+  const t=String(raw||"").replace(/\u00a0/g," ").replace(/[ \t]+/g," ");
+  const out={ca:"",pea:"",name:"",house:"",moo:"",tambon:"",amphoe:"",changwat:""};
+  let m=t.match(/CA\)?[^0-9\n]{0,25}((?:\d[ \-]?){12})/);
+  if(m)out.ca=m[1].replace(/\D/g,"");
+  else{m=t.match(/(?:^|\D)(\d{12})(?:\D|$)/);if(m)out.ca=m[1]}
+  m=t.match(/PEA\s*(?:Meter|No\.?)\s*[:：]?\s*(\d{8,12})/i);if(m)out.pea=m[1];
+  else{m=t.match(/(?:^|\D)(\d{10})(?:\D|$)/);if(m)out.pea=m[1]}
+  m=t.match(new RegExp("ชื่อ(?:ผู้ใช้ไฟ)?\\s*[:：]?\\s*((?:"+AI_PREFIX+")\\s*[^\\n\\r\\t]+?)(?=\\s+(?:หน่วย|ที่อยู่|Portion|ลำดับ|PEA|หมายเลข|MRU|สาย)|\\s*(?:\\n|\\r|\\t|$))"));
+  if(m)out.name=normName(m[1]);
+  m=t.match(/ที่อยู่\s*[:：]?\s*([^\n\r\t]+)/);
+  if(m)parseAddr(m[1].split(/\s(?:หน่วย|ลำดับ|Portion|PEA|หมายเลข)/)[0],out);
+  return out;
+}
+function aiShowReview(d,src){
+  $("aiSrc").textContent="("+src+")";
+  $("aiCA").value=d.ca||"";$("aiPea").value=d.pea||"";$("aiName").value=d.name||"";
+  $("aiHouse").value=d.house||"";$("aiMoo").value=d.moo||"";$("aiTambon").value=d.tambon||"";
+  const w=[];
+  if(!d.ca)w.push("ไม่พบ CA");else if(!/^\d{12}$/.test(d.ca))w.push("CA ไม่ครบ 12 หลัก ตรวจอีกครั้ง");
+  if(!d.pea)w.push("ไม่พบ PEA Meter");
+  if(!d.name)w.push("ไม่พบชื่อ");
+  if((d.amphoe&&!/คำชะอี/.test(d.amphoe))||(d.changwat&&!/มุกดาหาร/.test(d.changwat)))w.push("ที่อยู่เป็น อ."+(d.amphoe||"-")+" จ."+(d.changwat||"-")+" แต่ฟอร์ม PDF พิมพ์ อ.คำชะอี จ.มุกดาหาร ไว้ตายตัว");
+  $("aiWarn").innerHTML=w.map(x=>'<div class="aiwarn">⚠️ '+esc(x)+'</div>').join("");
+  $("aiRev").classList.remove("hide");
+  try{$("aiRev").scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}
+}
+$("aiTextBtn").onclick=()=>{
+  const txt=$("aiText").value;
+  if(!txt.trim()){toast("วางข้อความจากหน้าระบบก่อน","m-warn");return}
+  const d=parseSysText(txt);
+  if(!d.ca&&!d.pea&&!d.name){toast("อ่านไม่เจอ CA / PEA Meter / ชื่อ ในข้อความนี้ ลองใช้การอัปโหลดภาพแทน","m-warn");return}
+  aiShowReview(d,"อ่านจากข้อความ");
+};
+$("aiTextClr").onclick=()=>{$("aiText").value="";$("aiRev").classList.add("hide")};
+$("aiCancel").onclick=()=>{$("aiRev").classList.add("hide")};
+$("aiApply").onclick=()=>{
+  const ca=$("aiCA").value.replace(/\s+/g,"");
+  $("sCA").value=ca;$("sOld").value=cleanSw($("aiPea").value);$("sName").value=normName($("aiName").value);
+  $("sHouse").value=$("aiHouse").value.trim();$("sMoo").value=$("aiMoo").value.trim();$("sTambon").value=$("aiTambon").value.trim();
+  $("aiRev").classList.add("hide");$("autoCard").open=false;
+  toast("ใส่ข้อมูลลงฟอร์มแล้ว · เลือกสาเหตุและกรอกหน่วยมิเตอร์ต่อได้เลย","m-ok");
+  try{$("sCA").scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}
+};
+async function aiReadImage(file){
+  if(!file)return;
+  if(!cfgOK()){toast("ต้องเชื่อมข้อมูลทีมก่อน ถึงจะอ่านจากภาพได้ (ดู ⚙️ ด้านล่างสุด) หรือวางข้อความแทน","m-warn");return}
+  if(navigator.onLine===false){toast("ไม่มีอินเทอร์เน็ต อ่านจากภาพไม่ได้ ลองวางข้อความแทน","m-warn");return}
+  $("aiBusy").classList.remove("hide");$("aiRev").classList.add("hide");
+  try{
+    const blob=await compressImg(file,1600,.8),b64=await blobB64(blob);
+    const j=await Promise.race([postSync({action:"extract",image:b64}),new Promise((_,rej)=>setTimeout(()=>rej(new Error("อ่านภาพใช้เวลานานเกินไป ลองใหม่อีกครั้ง")),60000))]);
+    const txt=String(j.text||"");
+    $("aiText").value=txt;
+    const d=parseSysText(txt);
+    if(!d.ca&&!d.pea&&!d.name){toast("อ่านภาพได้ แต่หา CA / PEA Meter / ชื่อ ไม่เจอ ลองถ่ายให้ชัดและใกล้ขึ้น หรือแก้ข้อความในช่องแล้วกด “อ่านจากข้อความ”","m-warn");return}
+    aiShowReview(d,"อ่านจากภาพ · ตรวจให้ละเอียด");
+  }catch(e){toast("อ่านภาพไม่สำเร็จ: "+errMsg(e),"m-bad")}
+  finally{$("aiBusy").classList.add("hide")}
+}
+["aiImgCam","aiImgGal"].forEach(id=>{$(id).onchange=e=>{const f=e.target.files[0];e.target.value="";aiReadImage(f)}});
+
+/* ===== ป๊อปอัพหลังบันทึกรายการ ===== */
+let spRec=null,spT=0;
+function popOn(){try{return localStorage.getItem("mcpop")!=="0"}catch(e){return true}}
+function spSyncText(){
+  if(!spRec)return;
+  $("spSync").textContent=!cfgOK()?"📴 เก็บในเครื่องแล้ว (ยังไม่ได้เชื่อมข้อมูลทีม)":(spRec.synced?"☁️ ส่งขึ้นชีตแล้ว":"🟠 รอส่งขึ้นชีต (ส่งอัตโนมัติเมื่อมีอินเทอร์เน็ต)");
+}
+function showSavePop(rec,o,syncP){
+  if(!popOn()){$("sCA").focus();return}
+  $("toast").classList.remove("on");
+  spRec=rec;
+  const per=kindOf(rec)==="periodic";
+  const row=(k,v)=>v?'<div class="sprow"><span>'+k+'</span><b>'+esc(String(v))+'</b></div>':"";
+  const mt=(no,sz,rd)=>[no,sz,rd?rd+" หน่วย":""].filter(Boolean).join(" · ");
+  const hasPh=!!(rec.ph&&rec.ph.pair);
+  $("spTitle").textContent=o.was?"แก้ไขรายการแล้ว":"บันทึกสำเร็จ";
+  $("spKind").textContent=(per?"📅 มิเตอร์ตามวาระ":"🔴 มิเตอร์ชำรุด")+" · รายการที่ "+o.no;
+  $("spRows").innerHTML=row("วันที่สับเปลี่ยน",fmtDate(rec.date))+row("CA",rec.ca)+row("ผู้ใช้ไฟ",rec.name)
+    +row("มิเตอร์เดิม",mt(rec.old,rec.oldSz,rec.oldRd))+row("มิเตอร์ใหม่",mt(rec.nw,rec.newSz,rec.newRd))
+    +(per?row("หมายเหตุ",rec.note):row("สาเหตุ",causeText(rec)))
+    +row("รูปมิเตอร์คู่",hasPh?"✅ มีรูป":"❌ ยังไม่มีรูป");
+  const w=[];
+  if(o.phErr)w.push("เก็บรูปในเครื่องไม่ได้ ลองถ่ายใหม่ที่ ✏️ แก้ไข");
+  else if(!hasPh)w.push("ยังไม่มีรูปมิเตอร์คู่ · เพิ่มภายหลังได้ที่ ✏️ แก้ไข");
+  $("spWarn").innerHTML=w.map(x=>'<div class="spwarn">⚠️ '+esc(x)+'</div>').join("");
+  $("spIcon").classList.toggle("warn",w.length>0);
+  $("spShow").checked=true;
+  spSyncText();
+  $("savePop").classList.remove("hide");
+  setTimeout(()=>{try{$("spNext").focus({preventScroll:true})}catch(e){}},50);
+  if(syncP&&syncP.then)syncP.then(()=>{spSyncText()}).catch(()=>{});
+  clearTimeout(spT);spT=setTimeout(spSyncText,3500);
+}
+function closeSavePop(focusCA){
+  $("savePop").classList.add("hide");clearTimeout(spT);
+  const keep=spRec;spRec=null;
+  if(focusCA){try{$("sCA").focus()}catch(e){}}
+  return keep;
+}
+$("spClose").onclick=()=>closeSavePop(false);
+$("spNext").onclick=()=>closeSavePop(true);
+$("savePop").addEventListener("click",e=>{if(e.target.id==="savePop")closeSavePop(false)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("savePop").classList.contains("hide"))closeSavePop(false)});
+$("spPdf").onclick=()=>{const r=closeSavePop(false);if(r)openPdf([r],"แบบฟอร์ม"+(kindOf(r)==="periodic"?"มิเตอร์ตามวาระ":"มิเตอร์ชำรุด")+"_"+r.old)};
+$("spEdit").onclick=()=>{const r=closeSavePop(false);if(r){const i=swapList.indexOf(r);if(i>=0)startEdit(i)}};
+function setPopPref(v){try{localStorage.setItem("mcpop",v?"1":"0")}catch(e){}$("popPref").checked=v;$("spShow").checked=v}
+$("spShow").onchange=()=>{setPopPref($("spShow").checked);if(!$("spShow").checked)toast("ปิดหน้าต่างสรุปแล้ว · เปิดกลับได้ที่ช่อง “แสดงหน้าต่างสรุปหลังบันทึก” ใต้ปุ่มบันทึก","m-warn")};
+$("popPref").onchange=()=>setPopPref($("popPref").checked);
+$("popPref").checked=popOn();
 
 const SYNC_URL="https://script.google.com/macros/s/AKfycbw5klIJvnpqnNdZN3RIFdju9JriuEjUJFvtXfEZOuXc5q9EqntEdQN6hzqiRkIi2T92/exec";
 function newId(){try{if(crypto&&crypto.randomUUID)return crypto.randomUUID()}catch(e){}return Date.now().toString(36)+Math.random().toString(36).slice(2,10)}
