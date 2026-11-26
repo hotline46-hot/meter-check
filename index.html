@@ -246,6 +246,36 @@ button.sec{background:rgba(255,255,255,.7);border:2px solid var(--ac);border-bot
 #spNext{width:100%;margin-bottom:8px}
 .spchk{display:flex;align-items:center;gap:8px;justify-content:center;font-size:13px;color:var(--mu);margin-top:12px;font-weight:600}
 .spchk input{width:20px;height:20px;min-height:0}
+
+/* ===== รายงานสรุปยอดรายเดือน (PDF) ===== */
+.fpage.rp{padding:13mm 15mm 14mm;font-size:10pt}
+.rphead{display:flex;align-items:center;gap:5mm;border-bottom:1.2mm solid #6b2d8f;padding-bottom:3.5mm}
+.rphead.sm{padding-bottom:2.5mm}.rphead.sm .rplogo{width:12mm;height:12mm}.rphead.sm .rptitle{font-size:14pt}
+.rplogo{width:20mm;height:20mm;object-fit:contain;flex:0 0 auto}
+.rporg{font-size:10.5pt;color:#555}
+.rptitle{font-size:19pt;font-weight:700;color:#4b1c73;line-height:1.25}
+.rpsub{font-size:13pt;color:#6b2d8f;font-weight:700}
+.rpmeta{font-size:8.5pt;color:#777;margin:2mm 0 1mm}
+.rph2{font-size:12pt;font-weight:700;color:#fff;background:#6b2d8f;border-radius:2mm;padding:1.3mm 3mm;margin:4.5mm 0 2.5mm}
+.rpcards{display:flex;gap:4mm}
+.rpcard{flex:1;border:.4mm solid #d9c3f0;border-radius:3mm;padding:3mm 2mm;text-align:center;background:#faf5ff;color:#3b0f63}
+.rpcard.big{background:#6b2d8f;color:#fff;border-color:#6b2d8f}
+.rpcard b{display:block;font-size:27pt;line-height:1.1}
+.rpcard span{font-size:9.5pt}
+table.rpt{width:100%;border-collapse:collapse;font-size:10pt;table-layout:fixed}
+.rpt th{background:#efe3fb;color:#3b0f63;border:.3mm solid #cdb3e8;padding:1.4mm 2mm;font-weight:700;text-align:center}
+.rpt td{border:.3mm solid #e1d2f1;padding:0 2mm;height:7mm;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rpt td.n{text-align:center}
+.rpt tr.tot td{font-weight:700;background:#faf5ff}
+.rpt.sm td{height:6.1mm;font-size:9.5pt}
+.rpt.dt td{height:6.6mm;font-size:8.8pt}
+.rpbar{display:inline-block;height:3.2mm;background:#f2b705;border-radius:1mm;vertical-align:middle}
+.rpnote{font-size:8.8pt;color:#666;margin-top:2mm;line-height:1.5}
+.rpcols{display:flex;gap:4mm}.rpcols>div{flex:1}
+.rpsig{display:flex;gap:10mm;margin-top:12mm;font-size:10pt}
+.rpsig>div{flex:1;text-align:center}
+.rpsig .ln{border-bottom:.35mm dotted #333;height:9mm;margin:0 6mm 1.5mm}
+.rpfoot{position:absolute;left:15mm;right:15mm;bottom:7mm;display:flex;justify-content:space-between;font-size:8pt;color:#888;border-top:.25mm solid #ddd;padding-top:1.5mm}
 </style>
 </head>
 <body>
@@ -485,6 +515,14 @@ button.sec{background:rgba(255,255,255,.7);border:2px solid var(--ac);border-bot
 <select id="pdfMon" style="width:100%"></select>
 <div class="row" style="margin-top:8px"><button id="pdfMonBtn" class="sec">📄 ส่งออก PDF รายเดือน</button></div>
 <div id="pdfMsg" style="display:none"></div>
+</div>
+<div class="card"><h2>📑 รายงานสรุปยอดรายเดือน</h2>
+<div style="font-size:13px;color:var(--mu);margin-bottom:8px">สรุปจำนวนมิเตอร์ที่สับเปลี่ยนในเดือน แยกตามขนาด สาเหตุ และรายวัน ทำเป็นรายงาน PDF · ดึงข้อมูลทั้งทีมจากชีต <b>ต้องมีอินเทอร์เน็ต</b></div>
+<label>เลือกเดือน</label>
+<select id="rpMon" style="width:100%"></select>
+<div id="rpInfo" style="font-size:14px;font-weight:700;color:var(--ac);margin-top:8px"></div>
+<div class="row" style="margin-top:8px"><button id="rpBtn">📑 สร้างรายงาน PDF</button></div>
+<div class="row" style="margin-top:8px"><button id="rpReload" class="sec">🔄 โหลดข้อมูลทีมใหม่</button></div>
 </div>
 </div>
 <details class="man" style="margin-bottom:12px"><summary>⚙️ เชื่อมข้อมูลทีม (Google Sheets)</summary>
@@ -1006,7 +1044,7 @@ $("pdfBasis").onchange=pdfOpts;
 function setSub(k){
   document.querySelectorAll("#subTabs button").forEach(b=>b.classList.toggle("on",b.dataset.sub===k));
   $("swMain").classList.toggle("hide",k!=="main");$("swPdf").classList.toggle("hide",k!=="pdf");
-  if(k==="pdf")pdfOpts();
+  if(k==="pdf"){pdfOpts();rpOpts();if(cfgOK()&&!teamLoaded)loadTeam()}
   try{$("subTabs").scrollIntoView({block:"start"})}catch(e){}
 }
 document.querySelectorAll("#subTabs button").forEach(b=>b.onclick=()=>setSub(b.dataset.sub));
@@ -1189,6 +1227,112 @@ $("spShow").onchange=()=>{setPopPref($("spShow").checked);if(!$("spShow").checke
 $("popPref").onchange=()=>setPopPref($("popPref").checked);
 $("popPref").checked=popOn();
 
+/* ===== รายงานสรุปยอดรายเดือน ===== */
+function openPages(html,title,label){
+  pdfTitle=title;const wrap=$("pvPages");
+  wrap.style.setProperty("--z","1");$("pvBox").style.width="";$("pvBox").style.height="";
+  wrap.innerHTML=html;$("pvCount").textContent=label;
+  const v=$("pdfView");v.classList.remove("hide");document.body.classList.add("pdfmode");v.scrollTop=0;
+  const go=()=>{fitForms(wrap);const z=Math.min(1,(window.innerWidth-12)/(210/25.4*96));wrap.style.setProperty("--z",String(z));const bx=$("pvBox");bx.style.width=(210/25.4*96*z)+"px";bx.style.height=(wrap.offsetHeight*z)+"px"};
+  (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(()=>requestAnimationFrame(go));
+}
+function rpMonOf(r){return String(r.date||"").slice(0,7)}
+function rpData(k){
+  const pool=teamList.filter(r=>rpMonOf(r)===k).sort((a,b)=>String(a.date).localeCompare(String(b.date))||String(a.time||"").localeCompare(String(b.time||"")));
+  const d={pool:pool,total:pool.length,def:0,per:0,sizes:{},causes:{},days:{},mism:0,nosize:0};
+  pool.forEach(r=>{
+    const per=kindOf(r)==="periodic";per?d.per++:d.def++;
+    const sz=r.oldSz||"ไม่ระบุขนาด";if(!r.oldSz)d.nosize++;
+    const s=d.sizes[sz]||(d.sizes[sz]={def:0,per:0});per?s.per++:s.def++;
+    if(r.oldSz&&r.newSz&&r.oldSz!==r.newSz)d.mism++;
+    if(!per){const c=r.cause||"ไม่ระบุสาเหตุ";d.causes[c]=(d.causes[c]||0)+1}
+    const day=String(r.date||"").slice(0,10);const x=d.days[day]||(d.days[day]={def:0,per:0});per?x.per++:x.def++;
+  });
+  return d;
+}
+function rpOpts(){
+  const sel=$("rpMon");if(!sel)return;
+  const cnt={};teamList.forEach(r=>{const k=rpMonOf(r);if(k)cnt[k]=(cnt[k]||0)+1});
+  const keys=Object.keys(cnt).sort().reverse(),cur=sel.value;
+  sel.innerHTML=keys.length?keys.map(k=>'<option value="'+k+'">'+monLabel(k)+' ('+cnt[k]+' เครื่อง)</option>').join(""):'<option value="">(ยังไม่มีข้อมูลทีม)</option>';
+  if(keys.includes(cur))sel.value=cur;
+  const info=$("rpInfo");
+  if(!cfgOK())info.textContent="ยังไม่ได้เชื่อมข้อมูลทีม (ดู ⚙️ ด้านล่างสุด)";
+  else if(!teamLoaded)info.textContent="ยังไม่ได้โหลดข้อมูลทีม · กดสร้างรายงาน ระบบจะโหลดให้";
+  else info.textContent="ข้อมูลทีม "+teamList.length+" รายการ"+(sel.value?" · เดือนที่เลือก "+(cnt[sel.value]||0)+" เครื่อง":"");
+}
+function rpPages(k){
+  const D=rpData(k),sub="ประจำเดือน "+monLabel(k);
+  const n=nowStr(),stamp=fmtDate(n.slice(0,10))+" "+n.slice(11,16);
+  const pct=(a,b)=>b?Math.round(a/b*100)+"%":"0%";
+  const logo=(PDF_LOGO==="form")?LOGO_FORM:LOGO_APP;
+  const head=small=>'<div class="rphead'+(small?" sm":"")+'"><img class="rplogo" src="'+logo+'" alt=""><div><div class="rporg">การไฟฟ้าส่วนภูมิภาค สาขาอำเภอคำชะอี</div><div class="rptitle">รายงานสรุปการสับเปลี่ยนมิเตอร์</div><div class="rpsub">'+esc(sub)+'</div></div></div>';
+  const pages=[];
+  // ---- หน้า 1: ภาพรวม + ขนาด
+  const sizes=Object.keys(D.sizes).sort((a,b)=>{const ia=SIZES.indexOf(a),ib=SIZES.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)||a.localeCompare(b)});
+  const maxS=Math.max(1,...sizes.map(z=>D.sizes[z].def+D.sizes[z].per));
+  let sr=sizes.map(z=>{const s=D.sizes[z],tt=s.def+s.per;return '<tr><td>'+esc(z)+'</td><td class="n">'+s.def+'</td><td class="n">'+s.per+'</td><td class="n"><b>'+tt+'</b></td><td><span class="rpbar" style="width:'+Math.round(tt/maxS*38)+'mm"></span> '+pct(tt,D.total)+'</td></tr>'}).join("");
+  sr+='<tr class="tot"><td>รวมทั้งสิ้น</td><td class="n">'+D.def+'</td><td class="n">'+D.per+'</td><td class="n">'+D.total+'</td><td>100%</td></tr>';
+  const notes=['ขนาดนับตามมิเตอร์เดิมที่ถูกเปลี่ยน · นับตามวันที่สับเปลี่ยนที่บันทึกในแอป'];
+  if(D.mism)notes.push('มี '+D.mism+' รายการที่ขนาดมิเตอร์เดิมกับมิเตอร์ใหม่ไม่ตรงกัน (ตรวจรายละเอียดในหัวข้อ 5)');
+  if(D.nosize)notes.push('มี '+D.nosize+' รายการที่ไม่ได้ระบุขนาดมิเตอร์');
+  pages.push(head(false)+'<div class="rpmeta">ข้อมูลจากชีตกลางของทีม · ดึงข้อมูลเมื่อ '+stamp+'</div>'
+   +'<div class="rph2">1. สรุปภาพรวม</div><div class="rpcards"><div class="rpcard big"><span>สับเปลี่ยนทั้งหมด</span><b>'+D.total+'</b><span>เครื่อง</span></div><div class="rpcard"><span>🔴 มิเตอร์ชำรุด</span><b>'+D.def+'</b><span>เครื่อง ('+pct(D.def,D.total)+')</span></div><div class="rpcard"><span>📅 มิเตอร์ตามวาระ</span><b>'+D.per+'</b><span>เครื่อง ('+pct(D.per,D.total)+')</span></div></div>'
+   +'<div class="rph2">2. จำนวนที่สับเปลี่ยนแยกตามขนาดมิเตอร์</div><table class="rpt"><colgroup><col style="width:22%"><col style="width:15%"><col style="width:15%"><col style="width:16%"><col style="width:32%"></colgroup><tr><th>ขนาดมิเตอร์ (A)</th><th>ชำรุด</th><th>ตามวาระ</th><th>รวม (เครื่อง)</th><th>สัดส่วน</th></tr>'+sr+'</table>'
+   +'<div class="rpnote">'+notes.map(x=>'• '+esc(x)).join('<br>')+'</div>');
+  // ---- หน้า 2: สาเหตุ + รายวัน
+  const causes=Object.keys(D.causes).sort((a,b)=>D.causes[b]-D.causes[a]);
+  const maxC=Math.max(1,...causes.map(c=>D.causes[c]));
+  let cr=causes.length?causes.map(c=>'<tr><td>'+esc(c)+'</td><td class="n"><b>'+D.causes[c]+'</b></td><td><span class="rpbar" style="width:'+Math.round(D.causes[c]/maxC*52)+'mm"></span> '+pct(D.causes[c],D.def)+'</td></tr>').join(""):'<tr><td colspan="3" class="n" style="color:#888">ไม่มีรายการมิเตอร์ชำรุดในเดือนนี้</td></tr>';
+  if(causes.length)cr+='<tr class="tot"><td>รวมมิเตอร์ชำรุด</td><td class="n">'+D.def+'</td><td>100%</td></tr>';
+  const dayKeys=Object.keys(D.days).sort();
+  const dRow=dk=>{const x=D.days[dk];return '<tr><td class="n">'+fmtDate(dk).slice(0,5)+'</td><td class="n">'+x.def+'</td><td class="n">'+x.per+'</td><td class="n"><b>'+(x.def+x.per)+'</b></td></tr>'};
+  const dTbl=(rows)=>'<table class="rpt sm"><colgroup><col style="width:28%"><col style="width:24%"><col style="width:24%"><col style="width:24%"></colgroup><tr><th>วันที่</th><th>ชำรุด</th><th>ตามวาระ</th><th>รวม</th></tr>'+rows+'</table>';
+  let daily;
+  if(dayKeys.length>12){const h=Math.ceil(dayKeys.length/2);daily='<div class="rpcols"><div>'+dTbl(dayKeys.slice(0,h).map(dRow).join(""))+'</div><div>'+dTbl(dayKeys.slice(h).map(dRow).join(""))+'</div></div>'}
+  else daily=dTbl(dayKeys.map(dRow).join(""));
+  const avg=dayKeys.length?(D.total/dayKeys.length).toFixed(1):"0";
+  pages.push(head(true)+'<div class="rph2">3. แยกตามสาเหตุที่ชำรุด</div><table class="rpt sm"><colgroup><col style="width:46%"><col style="width:14%"><col style="width:40%"></colgroup><tr><th>สาเหตุ</th><th>จำนวน</th><th>สัดส่วน</th></tr>'+cr+'</table>'
+   +'<div class="rph2">4. แยกรายวัน</div>'+daily
+   +'<div class="rpnote">วันที่มีการสับเปลี่ยน '+dayKeys.length+' วัน · เฉลี่ยวันละ '+avg+' เครื่อง</div>');
+  // ---- หน้า 3+: รายการละเอียด
+  const PER=28,chunks=[];
+  for(let i=0;i<D.pool.length;i+=PER)chunks.push(D.pool.slice(i,i+PER));
+  const sigHtml='<div class="rpsig"><div><div class="ln"></div>ผู้จัดทำ<br>(......................................)<br>ตำแหน่ง ...............................<br>วันที่ ...../...../..........</div><div><div class="ln"></div>ผู้ตรวจสอบ<br>(......................................)<br>ตำแหน่ง ...............................<br>วันที่ ...../...../..........</div></div>';
+  chunks.forEach((ch,ci)=>{
+    const base=ci*PER;
+    const rows=ch.map((r,i)=>{const per=kindOf(r)==="periodic";return '<tr><td class="n">'+(base+i+1)+'</td><td class="n">'+fmtDate(String(r.date).slice(0,10)).slice(0,5)+'</td><td>'+esc(r.old||"")+'</td><td>'+esc(r.nw||"")+'</td><td class="n">'+esc(r.oldSz||"-")+'</td><td>'+esc(per?"ตามวาระ":"ชำรุด: "+causeText(r).replace(/^อื่น ๆ: /,"อื่น ๆ: "))+'</td><td>'+esc(r.by||"-")+'</td></tr>'}).join("");
+    const last=ci===chunks.length-1;
+    pages.push(head(true)+'<div class="rph2">5. รายการสับเปลี่ยน ('+D.total+' รายการ)'+(ci?' · ต่อ':'')+'</div><table class="rpt dt"><colgroup><col style="width:7%"><col style="width:9%"><col style="width:17%"><col style="width:17%"><col style="width:12%"><col style="width:24%"><col style="width:14%"></colgroup><tr><th>ที่</th><th>วันที่</th><th>เลขมิเตอร์เดิม</th><th>เลขมิเตอร์ใหม่</th><th>ขนาด</th><th>ประเภท / สาเหตุ</th><th>ผู้บันทึก</th></tr>'+rows+'</table>'+(last&&ch.length<=20?sigHtml:''));
+  });
+  if(chunks.length&&chunks[chunks.length-1].length>20)pages.push(head(true)+'<div class="rph2">ลงนามรับรองรายงาน</div>'+sigHtml);
+  if(!chunks.length)pages[pages.length-1]+=sigHtml;
+  const N=pages.length;
+  return pages.map((c,i)=>'<div class="fpage rp">'+c+'<div class="rpfoot"><span>รายงานสรุปการสับเปลี่ยนมิเตอร์ · '+esc(sub)+' · กฟส.คำชะอี</span><span>หน้า '+(i+1)+' / '+N+'</span></div></div>').join("");
+}
+async function rpMake(){
+  const k0=$("rpMon").value;
+  if(!cfgOK()){toast("ต้องเชื่อมข้อมูลทีมก่อน (ดู ⚙️ ด้านล่างสุด) รายงานนี้ดึงข้อมูลจากชีต","m-warn");return}
+  if(navigator.onLine===false){toast("ไม่มีอินเทอร์เน็ต ดึงข้อมูลจากชีตไม่ได้","m-warn");return}
+  const btn=$("rpBtn"),old=btn.textContent;btn.disabled=true;btn.textContent="⏳ กำลังดึงข้อมูลจากชีต...";
+  try{
+    const ok=await loadTeam();
+    if(!ok){toast("ดึงข้อมูลจากชีตไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วลองใหม่","m-bad");return}
+    rpOpts();
+    const sel=$("rpMon");
+    if(k0&&[...sel.options].some(o=>o.value===k0))sel.value=k0;
+    const k=sel.value;
+    if(!k){toast("ยังไม่มีข้อมูลทีมในชีต","m-warn");return}
+    const D=rpData(k);
+    if(!D.total){toast("เดือนนี้ไม่มีรายการสับเปลี่ยน","m-warn");return}
+    const html=rpPages(k);
+    openPages(html,"รายงานสรุปมิเตอร์_"+k,"ตัวอย่างรายงาน · "+D.total+" เครื่อง");
+  }finally{btn.disabled=false;btn.textContent=old}
+}
+$("rpBtn").onclick=rpMake;
+$("rpReload").onclick=async()=>{if(!cfgOK()){toast("ยังไม่ได้เชื่อมข้อมูลทีม","m-warn");return}const ok=await loadTeam();toast(ok?"โหลดข้อมูลทีมแล้ว":"โหลดข้อมูลทีมไม่สำเร็จ",ok?"m-ok":"m-bad")};
+$("rpMon").onchange=rpOpts;
+
 const SYNC_URL="https://script.google.com/macros/s/AKfycbw5klIJvnpqnNdZN3RIFdju9JriuEjUJFvtXfEZOuXc5q9EqntEdQN6hzqiRkIi2T92/exec";
 function newId(){try{if(crypto&&crypto.randomUUID)return crypto.randomUUID()}catch(e){}return Date.now().toString(36)+Math.random().toString(36).slice(2,10)}
 function syncCfg(){let u="",c="",b="";try{u=localStorage.getItem("mcsyncurl")||"";c=localStorage.getItem("mcsynccode")||"";b=localStorage.getItem("mcsyncby")||""}catch(e){}return {url:(u||SYNC_URL).trim(),code:c,by:b}}
@@ -1306,7 +1450,7 @@ async function loadTeam(){
     teamLoaded=true;ok=true;
     setI("ข้อมูลทั้งทีม "+teamList.length+" รายการ · โหลดเมื่อ "+nowStr().slice(11,16));
   }catch(e){setI("โหลดข้อมูลทีมไม่สำเร็จ: "+errMsg(e));teamList=[];teamLoaded=false}
-  sumRender();pdfOpts();return ok;
+  sumRender();pdfOpts();rpOpts();return ok;
 }
 $("sSrc").onchange=()=>{
   srcMode=$("sSrc").value;const t=srcMode==="team";
