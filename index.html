@@ -1239,12 +1239,13 @@ function openPages(html,title,label){
 function rpMonOf(r){return String(r.date||"").slice(0,7)}
 function rpData(k){
   const pool=teamList.filter(r=>rpMonOf(r)===k).sort((a,b)=>String(a.date).localeCompare(String(b.date))||String(a.time||"").localeCompare(String(b.time||"")));
-  const d={pool:pool,total:pool.length,def:0,per:0,sizes:{},causes:{},days:{},mism:0,nosize:0};
+  const d={pool:pool,total:pool.length,def:0,per:0,sizes:{},causes:{},days:{},mism:0,nosize:0,pairs:{}};
   pool.forEach(r=>{
     const per=kindOf(r)==="periodic";per?d.per++:d.def++;
     const sz=r.oldSz||"ไม่ระบุขนาด";if(!r.oldSz)d.nosize++;
     const s=d.sizes[sz]||(d.sizes[sz]={def:0,per:0});per?s.per++:s.def++;
     if(r.oldSz&&r.newSz&&r.oldSz!==r.newSz)d.mism++;
+    const pk=(r.oldSz||"ไม่ระบุ")+"\u0001"+(r.newSz||"ไม่ระบุ");d.pairs[pk]=(d.pairs[pk]||0)+1;
     if(!per){const c=r.cause||"ไม่ระบุสาเหตุ";d.causes[c]=(d.causes[c]||0)+1}
     const day=String(r.date||"").slice(0,10);const x=d.days[day]||(d.days[day]={def:0,per:0});per?x.per++:x.def++;
   });
@@ -1273,12 +1274,18 @@ function rpPages(k){
   const maxS=Math.max(1,...sizes.map(z=>D.sizes[z].def+D.sizes[z].per));
   let sr=sizes.map(z=>{const s=D.sizes[z],tt=s.def+s.per;return '<tr><td>'+esc(z)+'</td><td class="n">'+s.def+'</td><td class="n">'+s.per+'</td><td class="n"><b>'+tt+'</b></td><td><span class="rpbar" style="width:'+Math.round(tt/maxS*38)+'mm"></span> '+pct(tt,D.total)+'</td></tr>'}).join("");
   sr+='<tr class="tot"><td>รวมทั้งสิ้น</td><td class="n">'+D.def+'</td><td class="n">'+D.per+'</td><td class="n">'+D.total+'</td><td>100%</td></tr>';
-  const notes=['ขนาดนับตามมิเตอร์เดิมที่ถูกเปลี่ยน · นับตามวันที่สับเปลี่ยนที่บันทึกในแอป'];
-  if(D.mism)notes.push('มี '+D.mism+' รายการที่ขนาดมิเตอร์เดิมกับมิเตอร์ใหม่ไม่ตรงกัน (ตรวจรายละเอียดในหัวข้อ 5)');
-  if(D.nosize)notes.push('มี '+D.nosize+' รายการที่ไม่ได้ระบุขนาดมิเตอร์');
-  pages.push(head(false)+'<div class="rpmeta">ข้อมูลจากชีตกลางของทีม · ดึงข้อมูลเมื่อ '+stamp+'</div>'
-   +'<div class="rph2">1. สรุปภาพรวม</div><div class="rpcards"><div class="rpcard big"><span>สับเปลี่ยนทั้งหมด</span><b>'+D.total+'</b><span>เครื่อง</span></div><div class="rpcard"><span>🔴 มิเตอร์ชำรุด</span><b>'+D.def+'</b><span>เครื่อง ('+pct(D.def,D.total)+')</span></div><div class="rpcard"><span>📅 มิเตอร์ตามวาระ</span><b>'+D.per+'</b><span>เครื่อง ('+pct(D.per,D.total)+')</span></div></div>'
-   +'<div class="rph2">2. จำนวนที่สับเปลี่ยนแยกตามขนาดมิเตอร์</div><table class="rpt"><colgroup><col style="width:22%"><col style="width:15%"><col style="width:15%"><col style="width:16%"><col style="width:32%"></colgroup><tr><th>ขนาดมิเตอร์ (A)</th><th>ชำรุด</th><th>ตามวาระ</th><th>รวม (เครื่อง)</th><th>สัดส่วน</th></tr>'+sr+'</table>'
+  const sizeIdx=z=>{const i=SIZES.indexOf(z);return i<0?99:i};
+  const pairKeys=Object.keys(D.pairs).sort((a,b)=>{const [ao,an]=a.split("\u0001"),[bo,bn]=b.split("\u0001");return sizeIdx(ao)-sizeIdx(bo)||sizeIdx(an)-sizeIdx(bn)||ao.localeCompare(bo)||an.localeCompare(bn)});
+  const pairRows=pairKeys.map(k=>{
+    const [o,nw]=k.split("\u0001"),c=D.pairs[k],known=o!=="ไม่ระบุ"&&nw!=="ไม่ระบุ",chg=known&&o!==nw;
+    return '<tr'+(chg?' style="background:#fff3c4"':'')+'><td class="n">'+esc(o)+'</td><td class="n">'+esc(nw)+'</td><td class="n"><b>'+c+'</b></td><td class="n">'+(chg?'<b>เปลี่ยนขนาด</b>':(known?'ขนาดเดิม':'ไม่ระบุขนาด'))+'</td></tr>'}).join("");
+  const pairTbl='<table class="rpt sm"><colgroup><col style="width:27%"><col style="width:27%"><col style="width:20%"><col style="width:26%"></colgroup><tr><th>ขนาดมิเตอร์เดิม</th><th>ขนาดมิเตอร์ใหม่</th><th>จำนวน (เครื่อง)</th><th>สถานะ</th></tr>'+pairRows+'</table>';
+  const notes=['ขนาดนับตามมิเตอร์เดิมที่ถูกเปลี่ยน · นับตามวันที่สับเปลี่ยน'];
+  notes.push(D.mism?'เปลี่ยนขนาดมิเตอร์ทั้งหมด '+D.mism+' เครื่อง (แถบสีเหลืองในหัวข้อ 3)':'ไม่มีการเปลี่ยนขนาดมิเตอร์ในเดือนนี้');
+  if(D.nosize)notes.push('มี '+D.nosize+' รายการที่ไม่ได้ระบุขนาดมิเตอร์เดิม');
+  pages.push(head(false)+'<div class="rph2">1. สรุปภาพรวม</div><div class="rpcards"><div class="rpcard big"><span>สับเปลี่ยนทั้งหมด</span><b>'+D.total+'</b><span>เครื่อง</span></div><div class="rpcard"><span>🔴 มิเตอร์ชำรุด</span><b>'+D.def+'</b><span>เครื่อง ('+pct(D.def,D.total)+')</span></div><div class="rpcard"><span>📅 มิเตอร์ตามวาระ</span><b>'+D.per+'</b><span>เครื่อง ('+pct(D.per,D.total)+')</span></div></div>'
+   +'<div class="rph2">2. จำนวนที่สับเปลี่ยนแยกตามขนาดมิเตอร์เดิม</div><table class="rpt"><colgroup><col style="width:22%"><col style="width:15%"><col style="width:15%"><col style="width:16%"><col style="width:32%"></colgroup><tr><th>ขนาดมิเตอร์เดิม (A)</th><th>ชำรุด</th><th>ตามวาระ</th><th>รวม (เครื่อง)</th><th>สัดส่วน</th></tr>'+sr+'</table>'
+   +'<div class="rph2">3. การเปลี่ยนขนาดมิเตอร์ (ขนาดเดิม → ขนาดใหม่)</div>'+pairTbl
    +'<div class="rpnote">'+notes.map(x=>'• '+esc(x)).join('<br>')+'</div>');
   // ---- หน้า 2: สาเหตุ + รายวัน
   const causes=Object.keys(D.causes).sort((a,b)=>D.causes[b]-D.causes[a]);
@@ -1292,8 +1299,8 @@ function rpPages(k){
   if(dayKeys.length>12){const h=Math.ceil(dayKeys.length/2);daily='<div class="rpcols"><div>'+dTbl(dayKeys.slice(0,h).map(dRow).join(""))+'</div><div>'+dTbl(dayKeys.slice(h).map(dRow).join(""))+'</div></div>'}
   else daily=dTbl(dayKeys.map(dRow).join(""));
   const avg=dayKeys.length?(D.total/dayKeys.length).toFixed(1):"0";
-  pages.push(head(true)+'<div class="rph2">3. แยกตามสาเหตุที่ชำรุด</div><table class="rpt sm"><colgroup><col style="width:46%"><col style="width:14%"><col style="width:40%"></colgroup><tr><th>สาเหตุ</th><th>จำนวน</th><th>สัดส่วน</th></tr>'+cr+'</table>'
-   +'<div class="rph2">4. แยกรายวัน</div>'+daily
+  pages.push(head(true)+'<div class="rph2">4. แยกตามสาเหตุที่ชำรุด</div><table class="rpt sm"><colgroup><col style="width:46%"><col style="width:14%"><col style="width:40%"></colgroup><tr><th>สาเหตุ</th><th>จำนวน</th><th>สัดส่วน</th></tr>'+cr+'</table>'
+   +'<div class="rph2">5. แยกรายวัน</div>'+daily
    +'<div class="rpnote">วันที่มีการสับเปลี่ยน '+dayKeys.length+' วัน · เฉลี่ยวันละ '+avg+' เครื่อง</div>');
   // ---- หน้า 3+: รายการละเอียด
   const PER=28,chunks=[];
@@ -1301,9 +1308,9 @@ function rpPages(k){
   const sigHtml='<div class="rpsig"><div><div class="ln"></div>ผู้จัดทำ<br>(......................................)<br>ตำแหน่ง ...............................<br>วันที่ ...../...../..........</div><div><div class="ln"></div>ผู้ตรวจสอบ<br>(......................................)<br>ตำแหน่ง ...............................<br>วันที่ ...../...../..........</div></div>';
   chunks.forEach((ch,ci)=>{
     const base=ci*PER;
-    const rows=ch.map((r,i)=>{const per=kindOf(r)==="periodic";return '<tr><td class="n">'+(base+i+1)+'</td><td class="n">'+fmtDate(String(r.date).slice(0,10)).slice(0,5)+'</td><td>'+esc(r.old||"")+'</td><td>'+esc(r.nw||"")+'</td><td class="n">'+esc(r.oldSz||"-")+'</td><td>'+esc(per?"ตามวาระ":"ชำรุด: "+causeText(r).replace(/^อื่น ๆ: /,"อื่น ๆ: "))+'</td></tr>'}).join("");
+    const rows=ch.map((r,i)=>{const per=kindOf(r)==="periodic";return '<tr><td class="n">'+(base+i+1)+'</td><td class="n">'+fmtDate(String(r.date).slice(0,10)).slice(0,5)+'</td><td>'+esc(r.old||"")+'</td><td>'+esc(r.nw||"")+'</td><td class="n">'+esc(r.oldSz||"-")+'</td><td class="n"'+(r.oldSz&&r.newSz&&r.oldSz!==r.newSz?' style="background:#fff3c4;font-weight:700"':'')+'>'+esc(r.newSz||"-")+'</td><td>'+esc(per?"ตามวาระ":"ชำรุด: "+causeText(r))+'</td></tr>'}).join("");
     const last=ci===chunks.length-1;
-    pages.push(head(true)+'<div class="rph2">5. รายการสับเปลี่ยน ('+D.total+' รายการ)'+(ci?' · ต่อ':'')+'</div><table class="rpt dt"><colgroup><col style="width:7%"><col style="width:10%"><col style="width:20%"><col style="width:20%"><col style="width:13%"><col style="width:30%"></colgroup><tr><th>ที่</th><th>วันที่</th><th>เลขมิเตอร์เดิม</th><th>เลขมิเตอร์ใหม่</th><th>ขนาด</th><th>ประเภท / สาเหตุ</th></tr>'+rows+'</table>'+(last&&ch.length<=20?sigHtml:''));
+    pages.push(head(true)+'<div class="rph2">6. รายการสับเปลี่ยน ('+D.total+' รายการ)'+(ci?' · ต่อ':'')+'</div><table class="rpt dt"><colgroup><col style="width:6%"><col style="width:10%"><col style="width:16%"><col style="width:16%"><col style="width:13%"><col style="width:13%"><col style="width:26%"></colgroup><tr><th>ที่</th><th>วันที่</th><th>เลขมิเตอร์เดิม</th><th>เลขมิเตอร์ใหม่</th><th>ขนาดเดิม</th><th>ขนาดใหม่</th><th>ประเภท / สาเหตุ</th></tr>'+rows+'</table>'+(last&&ch.length<=20?sigHtml:''));
   });
   if(chunks.length&&chunks[chunks.length-1].length>20)pages.push(head(true)+'<div class="rph2">ลงนามรับรองรายงาน</div>'+sigHtml);
   if(!chunks.length)pages[pages.length-1]+=sigHtml;
