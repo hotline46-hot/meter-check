@@ -572,10 +572,10 @@ table.rpt{width:100%;border-collapse:collapse;font-size:10pt;table-layout:fixed}
 <input type="text" id="iMeter" autocapitalize="characters" autocomplete="off">
 <div id="iFromHint" class="ihint"></div>
 <div class="igrid" style="margin-top:10px"><div><label>ขนาดมิเตอร์</label><select id="iSize"></select></div><div class="ik-new"><label>CA (ไม่กรอกก็ได้)</label><input type="text" id="iCA" inputmode="numeric" autocomplete="off"></div></div>
-<label style="margin-top:10px">ชื่อจุดติดตั้ง / ตู้ / เสา (ไม่กรอกก็ได้)</label>
-<input type="text" id="iSite" list="iSiteList" autocomplete="off" placeholder="เช่น ตู้มิเตอร์ หมู่ 2">
+<label style="margin-top:10px">เสา / จุดติดตั้ง (เช่น เสาต้นที่ 1) ไม่กรอกก็ได้</label>
+<input type="text" id="iSite" list="iSiteList" autocomplete="off" placeholder="เช่น เสาต้นที่ 1">
 <datalist id="iSiteList"></datalist>
-<div class="ihint">ถ้าใส่ชื่อจุด ลำดับเครื่องจะนับแยกตามจุดนั้น</div>
+<div class="ihint">รหัสตำแหน่งซ้ำกันได้ถ้าคนละเสา · ใส่ชื่อเสา ลำดับเครื่องจะนับแยกตามเสานั้น (เสาใหม่เริ่ม 01)</div>
 </div>
 <div class="card swstep ik-move ik-retire"><h2>📌 ตำแหน่งเดิม</h2>
 <label>รหัสตำแหน่งเดิม (เช่น 1S01)</label>
@@ -1439,9 +1439,9 @@ function instUpdCode(){
   const code=instCodeOf(instSide,$("iSeq").value),b=$("iCode");
   b.textContent=code||"—";b.classList.toggle("empty",!code);
   let w="";
-  if(code&&instKind!=="retire"){
+  if(code&&instKind!=="retire"&&siteKey($("iSite").value)){
     const occ=instActive(instEditId).find(r=>r.code===code&&siteKey(r.site)===siteKey($("iSite").value)&&r.meter!==cleanSw($("iMeter").value));
-    if(occ)w="⚠️ ตำแหน่ง "+code+" มีมิเตอร์ "+occ.meter+" ติดตั้งอยู่แล้ว";
+    if(occ)w="ℹ️ เสา/จุดนี้มีรหัส "+code+" อยู่แล้ว (มิเตอร์ "+occ.meter+") · ถ้าเป็นคนละเสา ให้เปลี่ยนชื่อเสา · บันทึกซ้ำได้";
   }
   $("iCodeWarn").textContent=w;
 }
@@ -1534,8 +1534,8 @@ function instSaveRec(){
   if(k==="new"&&mine){instErr("มิเตอร์นี้ติดตั้งอยู่แล้วที่ "+mine.code+(INST_ENABLED.includes("move")?" · ถ้าย้ายตำแหน่งให้ใช้ “ย้ายจุดติดตั้ง”":" · ถ้าบันทึกผิด แตะรายการเดิมเพื่อแก้ไขหรือลบ"));return}
   if((k==="move"||k==="retire")&&!mine&&!confirm("ไม่พบว่ามิเตอร์ "+meter+" ติดตั้งอยู่ในเครื่องนี้ ต้องการบันทึก"+INST_LBL[k]+"ต่อไหม?"))return;
   if(k!=="retire"){
-    const occ=act.find(r=>r.code===code&&siteKey(r.site)===siteKey(site)&&r.meter!==meter);
-    if(occ){instErr("ตำแหน่ง "+code+" มีมิเตอร์ "+occ.meter+" ติดตั้งอยู่แล้ว · เปลี่ยนลำดับ"+(INST_ENABLED.includes("retire")?" หรือบันทึก “เลิกใช้” ของเครื่องเดิมก่อน":" หรือแตะรายการเดิมเพื่อแก้ไข/ลบ"),"iSeq");return}
+    const occ=siteKey(site)?act.find(r=>r.code===code&&siteKey(r.site)===siteKey(site)&&r.meter!==meter):null;
+    if(occ&&!confirm("เสา/จุด “"+site+"” มีรหัส "+code+" อยู่แล้ว (มิเตอร์ "+occ.meter+")\nถ้าเป็นคนละเสา ให้กดยกเลิกแล้วเปลี่ยนชื่อเสา\nต้องการบันทึกรหัสซ้ำในเสาเดียวกันใช่ไหม?"))return;
     const la=Number(lat),ln=Number(lng);
     if((la<5||la>21||ln<97||ln>106)&&!confirm("พิกัด "+lat+", "+lng+" ดูเหมือนอยู่นอกประเทศไทย ใช่ไหม?"))return;
   }
@@ -1607,7 +1607,7 @@ function instRender(){
   $("iReg").innerHTML=Object.keys(groups).sort().map(g=>{
     const a=groups[g].slice().sort((x,y)=>(+x.seq||0)-(+y.seq||0));
     const left=a.filter(r=>r.side==="1"),right=a.filter(r=>r.side==="2");
-    return '<div style="margin-bottom:12px"><div style="font-weight:800;color:var(--ac)">📍 '+esc(g||"(ไม่ระบุจุดติดตั้ง)")+' · '+a.length+' เครื่อง</div><div class="reg2"><div class="regcol"><h4>◀ ซ้าย (1S)</h4>'+(left.map(item).join("")||'<div class="ihint">—</div>')+'</div><div class="regcol"><h4>ขวา (2S) ▶</h4>'+(right.map(item).join("")||'<div class="ihint">—</div>')+'</div></div></div>'}).join("");
+    return '<div style="margin-bottom:12px"><div style="font-weight:800;color:var(--ac)">📍 '+esc(g||"(ไม่ระบุเสา)")+' · '+a.length+' เครื่อง</div><div class="reg2"><div class="regcol"><h4>◀ ซ้าย (1S)</h4>'+(left.map(item).join("")||'<div class="ihint">—</div>')+'</div><div class="regcol"><h4>ขวา (2S) ▶</h4>'+(right.map(item).join("")||'<div class="ihint">—</div>')+'</div></div></div>'}).join("");
   // site suggestions
   const sites=[...new Set(instList.map(r=>r.site).filter(Boolean))].sort();
   $("iSiteList").innerHTML=sites.map(s=>'<option value="'+esc(s)+'">').join("");
