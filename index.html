@@ -1419,7 +1419,7 @@ $("rpMon").onchange=rpOpts;
 let instKind="new",instEditId=null,instSeqTouched=false,instSide="",instSyncing=false,instAgain=false;
 const INST_LBL={new:"ติดตั้งใหม่",retire:"เลิกใช้",upsize:"เพิ่มขนาด",move:"ย้ายจุด"};
 const INST_KINDS=["new","retire","upsize","move"];
-const INST_ENABLED=["new"]; // เปิดใช้แล้ว: ติดตั้งใหม่ · เมื่อพร้อมให้เป็น ["new","retire","upsize","move"] เพื่อเปิดตัวเลือกประเภทงานทั้ง 4
+const INST_ENABLED=["new","retire","upsize","move"]; // ประเภทงานที่เปิดให้เลือก (ลบชื่อที่ยังไม่ต้องการออกจากรายการนี้เพื่อซ่อน)
 const INST_REASONS=["ชำรุดถาวร","ครบอายุการใช้งาน","ผู้ใช้ไฟขอเลิกใช้ไฟ","รื้อถอน/ย้ายออกนอกพื้นที่","อื่น ๆ"];
 function instStore(){try{localStorage.setItem("mcinst",JSON.stringify(instList))}catch(e){}}
 function instCodeOf(side,seq){const n=parseInt(seq,10);if(!(side==="1"||side==="2")||!(n>0))return "";return side+"S"+String(n).padStart(2,"0")}
@@ -1496,7 +1496,7 @@ function instLookup(){
   instFillPerson(a);
   if(up){
     if(!$("iOldSize").value&&a.size)$("iOldSize").value=a.size;
-    if(!instSide&&a.side){instSetSide(a.side);$("iSeq").value=String(a.seq);instSeqTouched=true;instUpdCode()}
+    if(a.side&&!instSeqTouched){instSetSide(a.side);$("iSeq").value=String(a.seq);instSeqTouched=true;instUpdCode()}
     if(!$("iLat").value&&a.lat){$("iLat").value=a.lat;$("iLng").value=a.lng||"";instUpdMap()}
   }else{
     if(!$("iFromCode").value)$("iFromCode").value=a.code||"";
