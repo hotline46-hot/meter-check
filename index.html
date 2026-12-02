@@ -279,8 +279,8 @@ table.rpt{width:100%;border-collapse:collapse;font-size:10pt;table-layout:fixed}
 
 /* ===== หมวดติดตั้งมิเตอร์ ===== */
 #sec3{counter-reset:stp}
-#sec3 .ik-new,#sec3 .ik-move,#sec3 .ik-retire{display:none}
-#sec3[data-ik="new"] .ik-new,#sec3[data-ik="move"] .ik-move,#sec3[data-ik="retire"] .ik-retire{display:block}
+#sec3 .ik-new,#sec3 .ik-move,#sec3 .ik-retire,#sec3 .ik-upsize{display:none}
+#sec3[data-ik="new"] .ik-new,#sec3[data-ik="move"] .ik-move,#sec3[data-ik="retire"] .ik-retire,#sec3[data-ik="upsize"] .ik-upsize{display:block}
 .sidebtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .sidebtns button{min-height:62px;font-size:18px;font-weight:800;background:rgba(255,255,255,.75);color:var(--ac);border:2px solid var(--ac);border-bottom:5px solid var(--ac)}
 .sidebtns button.on{background:linear-gradient(135deg,#6b2d8f,#9a4cc7);color:#fff;border-color:#3b0f63}
@@ -562,20 +562,27 @@ table.rpt{width:100%;border-collapse:collapse;font-size:10pt;table-layout:fixed}
 </div></details>
 </div>
 <div id="sec3" class="hide" data-ik="new">
-<div class="mtabs" id="instTabs" style="margin-top:4px"><button data-ik="new" class="on"><span>🆕</span>ติดตั้งใหม่</button><button data-ik="move"><span>🔀</span>ย้ายจุดติดตั้ง</button><button data-ik="retire"><span>⛔</span>เลิกใช้</button></div>
+<div class="card" id="iKindCard"><h2>🧾 เลือกประเภทงานติดตั้ง</h2>
+<div class="mtabs" id="instTabs" style="margin:0"><button data-ik="new" class="on"><span>🆕</span>ติดตั้งใหม่</button><button data-ik="retire"><span>⛔</span>เลิกใช้</button><button data-ik="upsize"><span>⬆️</span>เพิ่มขนาด</button><button data-ik="move"><span>🔀</span>ย้ายจุด</button></div></div>
 <div class="card swstep"><h2 id="iTitle">🆕 ข้อมูลมิเตอร์ที่ติดตั้งใหม่</h2>
 <div id="iEditBar" class="hide" style="margin:0 0 10px;padding:10px;border-radius:12px;border:2px solid var(--gold);background:var(--bg)"><div style="font-weight:700">✏️ กำลังแก้ไขรายการที่ <span id="iEditNo"></span></div><button type="button" id="iEditCancel" class="sec" style="margin-top:8px;width:100%">ยกเลิกการแก้ไข</button></div>
 <label>📅 วันที่ *</label>
 <input type="date" id="iDate" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;color-scheme:light dark">
 <div class="row" style="margin-top:8px"><button type="button" class="sec idchip" data-off="0" style="min-height:42px;font-size:15px">📅 วันนี้</button><button type="button" class="sec idchip" data-off="-1" style="min-height:42px;font-size:15px">⏪ เมื่อวาน</button></div>
-<label style="margin-top:12px">เลขมิเตอร์ (PEA Meter) *</label>
+<div class="ik-upsize" style="margin-top:12px"><label>เลขมิเตอร์เดิม (ลูกเดิม) *</label>
+<input type="text" id="iOldMeter" autocapitalize="characters" autocomplete="off">
+<div id="iOldHint" class="ihint"></div>
+<label style="margin-top:10px">ขนาดมิเตอร์เดิม *</label><select id="iOldSize" style="width:100%"></select></div>
+<label id="iMeterLbl" style="margin-top:12px">เลขมิเตอร์ใหม่ *</label>
 <input type="text" id="iMeter" autocapitalize="characters" autocomplete="off">
 <div id="iFromHint" class="ihint"></div>
-<div class="igrid" style="margin-top:10px"><div><label>ขนาดมิเตอร์</label><select id="iSize"></select></div><div class="ik-new"><label>CA (ไม่กรอกก็ได้)</label><input type="text" id="iCA" inputmode="numeric" autocomplete="off"></div></div>
-<label style="margin-top:10px">เสา / จุดติดตั้ง (เช่น เสาต้นที่ 1) ไม่กรอกก็ได้</label>
-<input type="text" id="iSite" list="iSiteList" autocomplete="off" placeholder="เช่น เสาต้นที่ 1">
-<datalist id="iSiteList"></datalist>
-<div class="ihint">รหัสตำแหน่งซ้ำกันได้ถ้าคนละเสา · ใส่ชื่อเสา ลำดับเครื่องจะนับแยกตามเสานั้น (เสาใหม่เริ่ม 01)</div>
+<label id="iSizeLbl" style="margin-top:10px">ขนาดมิเตอร์</label><select id="iSize" style="width:100%"></select>
+<div style="margin-top:16px;font-weight:800;color:var(--ac)">👤 ชื่อและที่อยู่ ผู้ขอใช้ไฟฟ้า</div>
+<label style="margin-top:6px">ชื่อ-สกุล</label>
+<input type="text" id="iName" autocomplete="off" placeholder="เช่น นายสมชาย ใจดี">
+<div class="igrid" style="margin-top:8px"><div><label>บ้านเลขที่</label><input type="text" id="iHouse" autocomplete="off"></div><div><label>หมู่</label><input type="text" id="iMoo" inputmode="numeric" autocomplete="off"></div></div>
+<label style="margin-top:8px">ตำบล</label>
+<input type="text" id="iTambon" autocomplete="off">
 </div>
 <div class="card swstep ik-move ik-retire"><h2>📌 ตำแหน่งเดิม</h2>
 <label>รหัสตำแหน่งเดิม (เช่น 1S01)</label>
@@ -583,12 +590,11 @@ table.rpt{width:100%;border-collapse:collapse;font-size:10pt;table-layout:fixed}
 <div class="igrid" style="margin-top:8px"><div><label>Lat เดิม</label><input type="text" id="iFromLat" inputmode="decimal" autocomplete="off"></div><div><label>Long เดิม</label><input type="text" id="iFromLng" inputmode="decimal" autocomplete="off"></div></div>
 <div class="ihint">กรอกเลขมิเตอร์แล้วแอปจะเติมตำแหน่งเดิมให้ ถ้าเคยบันทึกไว้ในเครื่องนี้</div>
 </div>
-<div class="card swstep ik-new ik-move"><h2>📍 ตำแหน่งติดตั้ง</h2>
+<div class="card swstep ik-new ik-move ik-upsize"><h2>📍 ตำแหน่งติดตั้ง</h2>
 <label>ฝั่งที่ติดตั้ง *</label>
 <div class="sidebtns"><button type="button" id="iSide1" data-side="1">◀ ซ้าย (1S)</button><button type="button" id="iSide2" data-side="2">ขวา (2S) ▶</button></div>
 <div class="igrid" style="margin-top:12px;align-items:end"><div><label>เครื่องที่ (ลำดับ) *</label><input type="text" id="iSeq" inputmode="numeric" autocomplete="off" placeholder="1"></div><div><button type="button" class="sec" id="iSeqSug" style="width:100%;min-height:50px;font-size:15px">แนะนำ</button></div></div>
 <div style="text-align:center;margin-top:12px"><div style="font-size:13px;color:var(--mu);font-weight:700">รหัสตำแหน่ง</div><span class="codebadge empty" id="iCode">—</span></div>
-<div id="iCodeWarn" class="iwarn"></div>
 <div class="igrid" style="margin-top:12px"><div><label>Lat *</label><input type="text" id="iLat" inputmode="decimal" autocomplete="off" placeholder="16.xxxxxx"></div><div><label>Long *</label><input type="text" id="iLng" inputmode="decimal" autocomplete="off" placeholder="104.xxxxxx"></div></div>
 <div class="row" style="margin-top:8px"><button type="button" id="iGps">📍 ใช้ตำแหน่งปัจจุบัน</button><a id="iMap" class="sec" style="display:none;text-align:center;line-height:50px;border-radius:16px;text-decoration:none;font-weight:700" target="_blank" rel="noopener">🗺️ ดูแผนที่</a></div>
 <div id="iGpsInfo" class="ihint"></div>
@@ -597,8 +603,8 @@ table.rpt{width:100%;border-collapse:collapse;font-size:10pt;table-layout:fixed}
 <label>เหตุผล *</label><select id="iReason" style="width:100%"></select>
 <label style="margin-top:10px">หน่วยมิเตอร์สุดท้าย (kWh) ไม่กรอกก็ได้</label><input type="text" id="iLastRd" inputmode="decimal" autocomplete="off">
 </div>
-<div class="card"><label>หมายเหตุ (ไม่กรอกก็ได้)</label><input type="text" id="iNote" autocomplete="off">
-<div class="row" style="margin-top:12px"><button type="button" id="iSave" class="big">💾 บันทึกรายการ</button></div>
+<div class="card">
+<div class="row"><button type="button" id="iSave" class="big">💾 บันทึกรายการ</button></div>
 <div class="row" style="margin-top:8px"><button type="button" id="iClr" class="sec">ล้างฟอร์ม</button></div></div>
 <div class="card"><h2>📋 ผังมิเตอร์ที่ติดตั้งอยู่ตอนนี้</h2><div id="iSum" class="ihint" style="margin:0 0 6px"></div><div id="iReg"></div></div>
 <div class="card"><h2>🗂️ รายการที่บันทึก <span id="iCnt" style="font-size:14px;font-weight:600;color:var(--mu)"></span></h2>
@@ -1409,25 +1415,28 @@ $("rpBtn").onclick=rpMake;
 $("rpReload").onclick=async()=>{if(!cfgOK()){toast("ยังไม่ได้เชื่อมข้อมูลทีม","m-warn");return}const ok=await loadTeam();toast(ok?"โหลดข้อมูลทีมแล้ว":"โหลดข้อมูลทีมไม่สำเร็จ",ok?"m-ok":"m-bad")};
 $("rpMon").onchange=rpOpts;
 
-/* ===== หมวดติดตั้งมิเตอร์: ติดตั้งใหม่ · ย้ายจุดติดตั้ง · เลิกใช้ ===== */
+/* ===== หมวดติดตั้งมิเตอร์: ติดตั้งใหม่ · เลิกใช้ · เพิ่มขนาด · ย้ายจุด ===== */
 let instKind="new",instEditId=null,instSeqTouched=false,instSide="",instSyncing=false,instAgain=false;
-const INST_ENABLED=["new"]; // เปิดใช้แล้ว: ติดตั้งใหม่ · เมื่อพร้อมให้เพิ่ม "move" (ย้ายจุดติดตั้ง) และ "retire" (เลิกใช้)
-const INST_LBL={new:"ติดตั้งใหม่",move:"ย้ายจุดติดตั้ง",retire:"เลิกใช้"};
-const INST_ICO={new:"🆕",move:"🔀",retire:"⛔"};
+const INST_LBL={new:"ติดตั้งใหม่",retire:"เลิกใช้",upsize:"เพิ่มขนาด",move:"ย้ายจุด"};
+const INST_KINDS=["new","retire","upsize","move"];
+const INST_ENABLED=["new"]; // เปิดใช้แล้ว: ติดตั้งใหม่ · เมื่อพร้อมให้เป็น ["new","retire","upsize","move"] เพื่อเปิดตัวเลือกประเภทงานทั้ง 4
 const INST_REASONS=["ชำรุดถาวร","ครบอายุการใช้งาน","ผู้ใช้ไฟขอเลิกใช้ไฟ","รื้อถอน/ย้ายออกนอกพื้นที่","อื่น ๆ"];
 function instStore(){try{localStorage.setItem("mcinst",JSON.stringify(instList))}catch(e){}}
 function instCodeOf(side,seq){const n=parseInt(seq,10);if(!(side==="1"||side==="2")||!(n>0))return "";return side+"S"+String(n).padStart(2,"0")}
 function instParseCode(c){const m=String(c||"").toUpperCase().replace(/\s+/g,"").match(/^([12])S(\d{1,3})$/);return m?{side:m[1],seq:+m[2],code:m[1]+"S"+String(+m[2]).padStart(2,"0")}:null}
-function siteKey(s){return String(s||"").trim().toLowerCase()}
 function instOrder(a,b){return String(a.date||"").localeCompare(String(b.date||""))||String(a.time||"").localeCompare(String(b.time||""))}
 function instActive(excludeId){
-  const latest={};
-  instList.filter(r=>r.id!==excludeId).map((r,i)=>({r,i})).sort((a,b)=>instOrder(a.r,b.r)||a.i-b.i).forEach(x=>{latest[x.r.meter]=x.r});
-  return Object.values(latest).filter(r=>r.kind!=="retire");
+  const act={};
+  instList.filter(r=>r.id!==excludeId).map((r,i)=>({r,i})).sort((a,b)=>instOrder(a.r,b.r)||a.i-b.i).forEach(x=>{
+    const r=x.r;
+    if(r.kind==="retire"){delete act[r.meter]}
+    else{if(r.kind==="upsize"&&r.oldMeter)delete act[r.oldMeter];act[r.meter]=r}
+  });
+  return Object.values(act);
 }
-function instNextSeq(site,side,excludeId){
-  const mx=instActive(excludeId).filter(r=>siteKey(r.site)===siteKey(site)&&r.side===side).reduce((m,r)=>Math.max(m,+r.seq||0),0);
-  return mx+1;
+function instNextSeq(side,excludeId){
+  const a=instList.filter(r=>r.id!==excludeId&&r.side===side&&+r.seq>0).map((r,i)=>({r,i})).sort((x,y)=>instOrder(x.r,y.r)||x.i-y.i);
+  return a.length?(+a[a.length-1].r.seq+1):1;
 }
 function instLL(v){const s=String(v||"").trim();if(!s)return null;const n=Number(s);return isNaN(n)?NaN:n}
 function instMapUrl(lat,lng){return "https://www.google.com/maps?q="+encodeURIComponent(lat+","+lng)}
@@ -1438,17 +1447,11 @@ function instUpdMap(){
 function instUpdCode(){
   const code=instCodeOf(instSide,$("iSeq").value),b=$("iCode");
   b.textContent=code||"—";b.classList.toggle("empty",!code);
-  let w="";
-  if(code&&instKind!=="retire"&&siteKey($("iSite").value)){
-    const occ=instActive(instEditId).find(r=>r.code===code&&siteKey(r.site)===siteKey($("iSite").value)&&r.meter!==cleanSw($("iMeter").value));
-    if(occ)w="ℹ️ เสา/จุดนี้มีรหัส "+code+" อยู่แล้ว (มิเตอร์ "+occ.meter+") · ถ้าเป็นคนละเสา ให้เปลี่ยนชื่อเสา · บันทึกซ้ำได้";
-  }
-  $("iCodeWarn").textContent=w;
 }
 function instRefreshSug(){
   if(!instSide){$("iSeqSug").textContent="เลือกฝั่งก่อน";return}
-  const n=instNextSeq($("iSite").value,instSide,instEditId);
-  $("iSeqSug").textContent="ใช้เลขที่แนะนำ: "+n;$("iSeqSug").dataset.n=String(n);
+  const n=instNextSeq(instSide,instEditId);
+  $("iSeqSug").textContent="ใช้เลขที่แนะนำ: "+n;
   if(!instSeqTouched||!$("iSeq").value)$("iSeq").value=String(n);
   instUpdCode();
 }
@@ -1458,10 +1461,10 @@ function instSetSide(s){
   instRefreshSug();
 }
 function instResetForm(){
-  ["iMeter","iCA","iSite","iFromCode","iFromLat","iFromLng","iSeq","iLat","iLng","iLastRd","iNote","iSize","iReason"].forEach(id=>{$(id).value=""});
+  ["iMeter","iOldMeter","iOldSize","iSize","iName","iHouse","iMoo","iTambon","iFromCode","iFromLat","iFromLng","iSeq","iLat","iLng","iLastRd","iReason"].forEach(id=>{$(id).value=""});
   instSeqTouched=false;instEditId=null;instSide="";
   $("iSide1").classList.remove("on");$("iSide2").classList.remove("on");
-  $("iFromHint").textContent="";$("iGpsInfo").textContent="";$("iEditBar").classList.add("hide");$("iSave").textContent="💾 บันทึกรายการ";
+  $("iFromHint").textContent="";$("iOldHint").textContent="";$("iGpsInfo").textContent="";$("iEditBar").classList.add("hide");$("iSave").textContent="💾 บันทึกรายการ";
   document.querySelectorAll("#iList .editing").forEach(e=>e.classList.remove("editing"));
   instRefreshSug();instUpdMap();
 }
@@ -1469,24 +1472,38 @@ function instSetKind(k){
   if(instEditId){instResetForm();$("iDate").value=todayISO()}
   instKind=k;$("sec3").dataset.ik=k;
   document.querySelectorAll("#instTabs button").forEach(b=>b.classList.toggle("on",b.dataset.ik===k));
-  $("iTitle").textContent=({new:"🆕 ข้อมูลมิเตอร์ที่ติดตั้งใหม่",move:"🔀 มิเตอร์ที่ย้ายจุดติดตั้ง",retire:"⛔ มิเตอร์ที่เลิกใช้"})[k];
+  $("iTitle").textContent=({new:"🆕 ข้อมูลมิเตอร์ที่ติดตั้งใหม่",retire:"⛔ ข้อมูลมิเตอร์ที่เลิกใช้",upsize:"⬆️ ข้อมูลมิเตอร์ที่เพิ่มขนาด",move:"🔀 ข้อมูลมิเตอร์ที่ย้ายจุด"})[k];
+  $("iMeterLbl").textContent=({new:"เลขมิเตอร์ใหม่ *",retire:"เลขมิเตอร์ที่เลิกใช้ *",upsize:"เลขมิเตอร์ใหม่ (ลูกใหม่) *",move:"เลขมิเตอร์ที่ย้ายจุด *"})[k];
+  $("iSizeLbl").textContent=k==="upsize"?"ขนาดมิเตอร์ใหม่ (ลูกใหม่) *":"ขนาดมิเตอร์";
+  $("iFromHint").textContent="";$("iOldHint").textContent="";
   try{localStorage.setItem("mcinstk",k)}catch(e){}
   instRender();
 }
+function instFillPerson(a){
+  if(!$("iName").value&&a.name)$("iName").value=a.name;
+  if(!$("iHouse").value&&a.house)$("iHouse").value=a.house;
+  if(!$("iMoo").value&&a.moo)$("iMoo").value=a.moo;
+  if(!$("iTambon").value&&a.tambon)$("iTambon").value=a.tambon;
+}
 function instLookup(){
-  if(instKind==="new")return;
-  const m=cleanSw($("iMeter").value);
-  if(!m){$("iFromHint").textContent="";return}
+  const k=instKind;if(k==="new")return;
+  const up=k==="upsize",hint=$(up?"iOldHint":"iFromHint");
+  const m=cleanSw($(up?"iOldMeter":"iMeter").value);
+  if(!m){hint.textContent="";return}
   const a=instActive(instEditId).find(r=>r.meter===m);
-  if(a){
-    $("iFromHint").textContent="✅ พบมิเตอร์นี้ติดตั้งอยู่ที่ "+a.code+(a.site?" · "+a.site:"");
-    if(!$("iFromCode").value)$("iFromCode").value=a.code;
+  if(!a){hint.textContent="⚠️ ไม่พบประวัติมิเตอร์นี้ในเครื่อง · กรอกข้อมูลเอง หรือตรวจเลขมิเตอร์";return}
+  hint.textContent="✅ พบมิเตอร์นี้ติดตั้งอยู่ที่ "+(a.code||"-");
+  instFillPerson(a);
+  if(up){
+    if(!$("iOldSize").value&&a.size)$("iOldSize").value=a.size;
+    if(!instSide&&a.side){instSetSide(a.side);$("iSeq").value=String(a.seq);instSeqTouched=true;instUpdCode()}
+    if(!$("iLat").value&&a.lat){$("iLat").value=a.lat;$("iLng").value=a.lng||"";instUpdMap()}
+  }else{
+    if(!$("iFromCode").value)$("iFromCode").value=a.code||"";
     if(!$("iFromLat").value)$("iFromLat").value=a.lat||"";
     if(!$("iFromLng").value)$("iFromLng").value=a.lng||"";
-    if(!$("iSite").value&&a.site)$("iSite").value=a.site;
     if(!$("iSize").value&&a.size)$("iSize").value=a.size;
-    instRefreshSug();
-  }else $("iFromHint").textContent="⚠️ ไม่พบประวัติมิเตอร์นี้ในเครื่อง · กรอกตำแหน่งเดิมเอง หรือตรวจเลขมิเตอร์";
+  }
 }
 function instGps(){
   if(!navigator.geolocation){toast("เครื่องนี้ไม่รองรับการระบุตำแหน่ง กรอก Lat/Long เอง","m-warn");return}
@@ -1502,9 +1519,20 @@ function instGps(){
 function instErr(msg,focusId){toast(msg,"m-bad");if(focusId){try{$(focusId).focus()}catch(e){}}}
 function instSaveRec(){
   const k=instKind,date=$("iDate").value,meter=cleanSw($("iMeter").value);
+  const up=k==="upsize";
+  const oldMeter=up?cleanSw($("iOldMeter").value):"",oldSize=up?$("iOldSize").value:"",size=$("iSize").value;
+  const name=$("iName").value.trim(),house=$("iHouse").value.trim(),moo=$("iMoo").value.trim(),tambon=$("iTambon").value.trim();
   if(!date){instErr("เลือกวันที่","iDate");return}
-  if(!meter){instErr("กรอกเลขมิเตอร์","iMeter");return}
-  const site=$("iSite").value.trim(),size=$("iSize").value,ca=$("iCA").value.trim(),note=$("iNote").value.trim();
+  if(up){
+    if(!oldMeter){instErr("กรอกเลขมิเตอร์เดิม (ลูกเดิม)","iOldMeter");return}
+    if(!oldSize){instErr("เลือกขนาดมิเตอร์เดิม","iOldSize");return}
+  }
+  if(!meter){instErr(up?"กรอกเลขมิเตอร์ใหม่ (ลูกใหม่)":"กรอกเลขมิเตอร์","iMeter");return}
+  if(up){
+    if(!size){instErr("เลือกขนาดมิเตอร์ใหม่ (ลูกใหม่)","iSize");return}
+    if(oldMeter===meter){instErr("เลขมิเตอร์เดิมกับมิเตอร์ใหม่เหมือนกัน ตรวจอีกครั้ง","iMeter");return}
+    if(oldSize===size&&!confirm("ขนาดเดิมกับขนาดใหม่เป็น "+size+" เหมือนกัน ต้องการบันทึกเป็น “เพิ่มขนาด” ใช่ไหม?"))return;
+  }
   let side="",seq=null,code="",lat="",lng="",fromCode="",fromLat="",fromLng="",reason="",lastRd="";
   const fix=v=>{const n=instLL(v);return n==null?"":String(Number(n.toFixed(6)))};
   if(k!=="retire"){
@@ -1517,7 +1545,7 @@ function instSaveRec(){
     if(isNaN(la)||isNaN(ln)||Math.abs(la)>90||Math.abs(ln)>180){instErr("Lat/Long ไม่ถูกต้อง (Lat -90 ถึง 90, Long -180 ถึง 180)","iLat");return}
     lat=fix($("iLat").value);lng=fix($("iLng").value);
   }
-  if(k!=="new"){
+  if(k==="move"||k==="retire"){
     const raw=$("iFromCode").value.trim();
     if(raw){const pc=instParseCode(raw);if(!pc){instErr("รหัสตำแหน่งเดิมต้องเป็นรูปแบบ 1S01 หรือ 2S01","iFromCode");return}fromCode=pc.code}
     const fa=instLL($("iFromLat").value),fn=instLL($("iFromLng").value);
@@ -1531,28 +1559,27 @@ function instSaveRec(){
   }
   const act=instActive(instEditId);
   const mine=act.find(r=>r.meter===meter);
-  if(k==="new"&&mine){instErr("มิเตอร์นี้ติดตั้งอยู่แล้วที่ "+mine.code+(INST_ENABLED.includes("move")?" · ถ้าย้ายตำแหน่งให้ใช้ “ย้ายจุดติดตั้ง”":" · ถ้าบันทึกผิด แตะรายการเดิมเพื่อแก้ไขหรือลบ"));return}
+  if((k==="new"||up)&&mine){instErr("มิเตอร์ "+meter+" ติดตั้งอยู่แล้วที่ "+(mine.code||"-")+" · ถ้าบันทึกผิด แตะรายการเดิมเพื่อแก้ไขหรือลบ");return}
   if((k==="move"||k==="retire")&&!mine&&!confirm("ไม่พบว่ามิเตอร์ "+meter+" ติดตั้งอยู่ในเครื่องนี้ ต้องการบันทึก"+INST_LBL[k]+"ต่อไหม?"))return;
+  if(up&&!act.find(r=>r.meter===oldMeter)&&!confirm("ไม่พบว่ามิเตอร์เดิม "+oldMeter+" ติดตั้งอยู่ในเครื่องนี้ ต้องการบันทึกเพิ่มขนาดต่อไหม?"))return;
   if(k!=="retire"){
-    const occ=siteKey(site)?act.find(r=>r.code===code&&siteKey(r.site)===siteKey(site)&&r.meter!==meter):null;
-    if(occ&&!confirm("เสา/จุด “"+site+"” มีรหัส "+code+" อยู่แล้ว (มิเตอร์ "+occ.meter+")\nถ้าเป็นคนละเสา ให้กดยกเลิกแล้วเปลี่ยนชื่อเสา\nต้องการบันทึกรหัสซ้ำในเสาเดียวกันใช่ไหม?"))return;
     const la=Number(lat),ln=Number(lng);
     if((la<5||la>21||ln<97||ln>106)&&!confirm("พิกัด "+lat+", "+lng+" ดูเหมือนอยู่นอกประเทศไทย ใช่ไหม?"))return;
   }
   const ed=instEditId?instList.find(r=>r.id===instEditId):null;
   const rec=ed||{id:newId(),time:nowStr()};
-  Object.assign(rec,{kind:k,synced:false,rev:(rec.rev||0)+1,date,meter,size,ca,site,side,seq,code,lat,lng,fromCode,fromLat,fromLng,reason,lastRd,note});
+  Object.assign(rec,{kind:k,synced:false,rev:(rec.rev||0)+1,date,name,house,moo,tambon,meter,size,oldMeter,oldSize,side,seq,code,lat,lng,fromCode,fromLat,fromLng,reason,lastRd});
   if(!ed)instList.push(rec);
   instStore();
   const was=!!ed;
   instResetForm();if(was)$("iDate").value=todayISO();
-  if(!was&&k==="new"){$("iSite").value=site;if(side)instSetSide(side)}
-  const pos=k==="retire"?(fromCode||"-"):code;
-  toast((was?"แก้ไขแล้ว: ":"บันทึกแล้ว: ")+INST_LBL[k]+" "+meter+(k==="retire"?" (ตำแหน่ง "+pos+")":" → "+pos),"m-ok");
+  if(!was&&k==="new"&&side)instSetSide(side);
+  const what=k==="retire"?meter+" (ตำแหน่ง "+(fromCode||"-")+")":(up?oldMeter+" → "+meter+" ("+code+")":meter+" → "+code);
+  toast((was?"แก้ไขแล้ว: ":"บันทึกแล้ว: ")+INST_LBL[k]+" "+what,"m-ok");
   instRender();instSync(true);
   if(!cfgOK())updSyncStatus();
 }
-function instPub(r){return {id:r.id,time:r.time,kind:r.kind,date:r.date,meter:r.meter,size:r.size,ca:r.ca,site:r.site,code:r.code,lat:r.lat,lng:r.lng,fromCode:r.fromCode,fromLat:r.fromLat,fromLng:r.fromLng,reason:r.reason,lastRd:r.lastRd,note:r.note,by:syncCfg().by}}
+function instPub(r){return {id:r.id,time:r.time,kind:r.kind,date:r.date,name:r.name,house:r.house,moo:r.moo,tambon:r.tambon,meter:r.meter,size:r.size,oldMeter:r.oldMeter,oldSize:r.oldSize,code:r.code,lat:r.lat,lng:r.lng,fromCode:r.fromCode,fromLat:r.fromLat,fromLng:r.fromLng,reason:r.reason,lastRd:r.lastRd,by:syncCfg().by}}
 async function instSync(silent){
   if(!cfgOK())return;
   if(instSyncing){instAgain=true;return}
@@ -1578,9 +1605,11 @@ function instStartEdit(i){
   const r=instList[i];if(!r)return;
   if(r.kind!==instKind)instSetKind(r.kind);
   instResetForm();instEditId=r.id;
-  $("iDate").value=r.date||todayISO();$("iMeter").value=r.meter||"";$("iSize").value=r.size||"";$("iCA").value=r.ca||"";$("iSite").value=r.site||"";
+  $("iDate").value=r.date||todayISO();$("iMeter").value=r.meter||"";$("iSize").value=r.size||"";
+  $("iOldMeter").value=r.oldMeter||"";$("iOldSize").value=r.oldSize||"";
+  $("iName").value=r.name||"";$("iHouse").value=r.house||"";$("iMoo").value=r.moo||"";$("iTambon").value=r.tambon||"";
   $("iFromCode").value=r.fromCode||"";$("iFromLat").value=r.fromLat||"";$("iFromLng").value=r.fromLng||"";
-  $("iLat").value=r.lat||"";$("iLng").value=r.lng||"";$("iReason").value=r.reason||"";$("iLastRd").value=r.lastRd||"";$("iNote").value=r.note||"";
+  $("iLat").value=r.lat||"";$("iLng").value=r.lng||"";$("iReason").value=r.reason||"";$("iLastRd").value=r.lastRd||"";
   instSeqTouched=true;
   if(r.side){instSetSide(r.side);$("iSeq").value=String(r.seq||"");instUpdCode()}
   instUpdMap();
@@ -1594,55 +1623,52 @@ function instRender(){
   $("iCnt").textContent="· "+INST_LBL[instKind]+" "+KL.length+" รายการ";
   $("iList").innerHTML=KL.length?KL.map(o=>{
     const r=o.r,k=r.kind;
-    const head=k==="retire"?'<span class="icode">'+esc(r.fromCode||"-")+'</span>เลิกใช้':(k==="move"?'<span class="icode">'+esc(r.code)+'</span>← '+esc(r.fromCode||"?"):'<span class="icode">'+esc(r.code)+'</span>');
+    const head=k==="retire"?'<span class="icode">'+esc(r.fromCode||"-")+'</span>เลิกใช้ <b>'+esc(r.meter)+'</b>'
+      :(k==="upsize"?'<span class="icode">'+esc(r.code)+'</span><b>'+esc(r.oldMeter||"?")+'</b>'+(r.oldSize?' ('+esc(r.oldSize)+')':'')+' → <b>'+esc(r.meter)+'</b>'
+      :(k==="move"?'<span class="icode">'+esc(r.code)+'</span>← '+esc(r.fromCode||"?")+' <b>'+esc(r.meter)+'</b>'
+      :'<span class="icode">'+esc(r.code)+'</span><b>'+esc(r.meter)+'</b>'));
     const ll=(k==="retire"?(r.fromLat&&r.fromLng?[r.fromLat,r.fromLng]:null):(r.lat&&r.lng?[r.lat,r.lng]:null));
     const mapA=ll?' · <a href="'+instMapUrl(ll[0],ll[1])+'" target="_blank" rel="noopener" style="color:var(--ac);font-weight:700">🗺️ '+esc(ll[0])+', '+esc(ll[1])+'</a>':"";
+    const addr=[r.house,r.moo?"ม."+r.moo:"",r.tambon?"ต."+r.tambon:""].filter(Boolean).join(" ");
     const extra=k==="retire"?(esc(r.reason||"")+(r.lastRd?" · หน่วยสุดท้าย "+esc(r.lastRd):"")):"";
-    return '<div class="it'+(r.id===instEditId?" editing":"")+'" data-i="'+o.i+'" style="display:flex;gap:8px;align-items:center"><div style="flex:1;min-width:0;cursor:pointer"><div>'+head+' <b>'+esc(r.meter)+'</b>'+(r.synced?" ☁️":(cfgOK()?" 🟠":""))+'</div><small>📅 '+fmtDate(r.date)+(r.size?" · "+esc(r.size):"")+(r.site?" · "+esc(r.site):"")+mapA+(extra?"<br>"+extra:"")+(r.note?"<br>📝 "+esc(r.note):"")+'</small></div><button class="sec idel" data-i="'+o.i+'" style="min-height:44px!important;min-width:48px;flex:0 0 auto" aria-label="ลบ">🗑️</button></div>'}).join(""):'<div class="empty"><img alt="" src="'+((document.querySelector("img.logo")||{}).src||"")+'"><div>ยังไม่มีรายการ<small>กรอกข้อมูลด้านบนแล้วกดบันทึกได้เลย</small></div></div>';
-  // registry (installed now)
-  const act=instActive(null),L=act.filter(r=>r.side==="1").length,R=act.filter(r=>r.side==="2").length;
+    return '<div class="it'+(r.id===instEditId?" editing":"")+'" data-i="'+o.i+'" style="display:flex;gap:8px;align-items:center"><div style="flex:1;min-width:0;cursor:pointer"><div>'+head+(r.synced?" ☁️":(cfgOK()?" 🟠":""))+'</div><small>📅 '+fmtDate(r.date)+(r.size?" · "+esc(r.size):"")+(r.name?"<br>👤 "+esc(r.name)+(addr?" · "+esc(addr):""):"")+mapA+(extra?"<br>"+extra:"")+'</small></div><button class="sec idel" data-i="'+o.i+'" style="min-height:44px!important;min-width:48px;flex:0 0 auto" aria-label="ลบ">🗑️</button></div>'}).join(""):'<div class="empty"><img alt="" src="'+((document.querySelector("img.logo")||{}).src||"")+'"><div>ยังไม่มีรายการ<small>กรอกข้อมูลด้านบนแล้วกดบันทึกได้เลย</small></div></div>';
+  const act=instActive(null).filter(r=>r.side),L=act.filter(r=>r.side==="1").length,R=act.filter(r=>r.side==="2").length;
   $("iSum").textContent=act.length?("ติดตั้งอยู่ "+act.length+" เครื่อง · ซ้าย "+L+" · ขวา "+R):"ยังไม่มีมิเตอร์ที่ติดตั้งอยู่";
-  const groups={};act.forEach(r=>{const g=r.site||"";(groups[g]=groups[g]||[]).push(r)});
-  const item=r=>'<div class="regit"><b>'+esc(r.code)+'</b><span>'+esc(r.meter)+(r.size?" · "+esc(r.size):"")+(r.lat&&r.lng?' · <a href="'+instMapUrl(r.lat,r.lng)+'" target="_blank" rel="noopener" style="color:var(--ac)">🗺️</a>':"")+'</span></div>';
-  $("iReg").innerHTML=Object.keys(groups).sort().map(g=>{
-    const a=groups[g].slice().sort((x,y)=>(+x.seq||0)-(+y.seq||0));
-    const left=a.filter(r=>r.side==="1"),right=a.filter(r=>r.side==="2");
-    return '<div style="margin-bottom:12px"><div style="font-weight:800;color:var(--ac)">📍 '+esc(g||"(ไม่ระบุเสา)")+' · '+a.length+' เครื่อง</div><div class="reg2"><div class="regcol"><h4>◀ ซ้าย (1S)</h4>'+(left.map(item).join("")||'<div class="ihint">—</div>')+'</div><div class="regcol"><h4>ขวา (2S) ▶</h4>'+(right.map(item).join("")||'<div class="ihint">—</div>')+'</div></div></div>'}).join("");
-  // site suggestions
-  const sites=[...new Set(instList.map(r=>r.site).filter(Boolean))].sort();
-  $("iSiteList").innerHTML=sites.map(s=>'<option value="'+esc(s)+'">').join("");
+  const item=r=>'<div class="regit"><b>'+esc(r.code)+'</b><span>'+esc(r.meter)+(r.size?" · "+esc(r.size):"")+(r.name?" · "+esc(r.name):"")+(r.lat&&r.lng?' · <a href="'+instMapUrl(r.lat,r.lng)+'" target="_blank" rel="noopener" style="color:var(--ac)">🗺️</a>':"")+'</span></div>';
+  const a=act.slice().sort((x,y)=>(+x.seq||0)-(+y.seq||0)),left=a.filter(r=>r.side==="1"),right=a.filter(r=>r.side==="2");
+  $("iReg").innerHTML=act.length?'<div class="reg2"><div class="regcol"><h4>◀ ซ้าย (1S)</h4>'+left.map(item).join("")+'</div><div class="regcol"><h4>ขวา (2S) ▶</h4>'+right.map(item).join("")+'</div></div>':"";
   if(typeof updSyncStatus==="function")updSyncStatus();
 }
 function instExcel(list,reg){
   const num=v=>(v!==""&&v!=null&&!isNaN(Number(v)))?Number(v):(v||"");
   if(reg){
-    const a=list.slice().sort((x,y)=>(x.side||"").localeCompare(y.side||"")||(+x.seq||0)-(+y.seq||0));
-    return {head:["ลำดับ","รหัสตำแหน่ง","ฝั่ง","ลำดับเครื่อง","เลขมิเตอร์","ขนาด","จุดติดตั้ง","Lat","Long","วันที่ติดตั้ง/ย้ายล่าสุด"],body:a.map((r,i)=>[i+1,r.code,r.side==="1"?"ซ้าย":"ขวา",r.seq,r.meter,r.size||"",r.site||"",num(r.lat),num(r.lng),fmtDate(r.date)]),w:[8,14,8,12,18,12,22,12,12,20]};
+    const a=list.filter(r=>r.side).sort((x,y)=>(x.side||"").localeCompare(y.side||"")||(+x.seq||0)-(+y.seq||0));
+    return {head:["ลำดับ","รหัสตำแหน่ง","ฝั่ง","ลำดับเครื่อง","เลขมิเตอร์","ขนาด","ชื่อผู้ขอใช้ไฟ","Lat","Long","วันที่ติดตั้ง/ย้ายล่าสุด"],body:a.map((r,i)=>[i+1,r.code,r.side==="1"?"ซ้าย":"ขวา",r.seq,r.meter,r.size||"",r.name||"",num(r.lat),num(r.lng),fmtDate(r.date)]),w:[8,14,8,12,18,12,24,12,12,20]};
   }
   const a=list.slice().sort(instOrder);
-  return {head:["ลำดับ","ประเภท","วันที่","เลขมิเตอร์","ขนาด","CA","จุดติดตั้ง","รหัสตำแหน่งใหม่","Lat ใหม่","Long ใหม่","รหัสตำแหน่งเดิม","Lat เดิม","Long เดิม","เหตุผลเลิกใช้","หน่วยสุดท้าย","หมายเหตุ","บันทึกเมื่อ"],body:a.map((r,i)=>[i+1,INST_LBL[r.kind],fmtDate(r.date),r.meter,r.size||"",r.ca||"",r.site||"",r.code||"",num(r.lat),num(r.lng),r.fromCode||"",num(r.fromLat),num(r.fromLng),r.reason||"",num(r.lastRd),r.note||"",r.time||""]),w:[8,16,14,18,12,16,22,16,12,12,16,12,12,22,14,24,20]};
+  return {head:["ลำดับ","ประเภทงาน","วันที่","ชื่อผู้ขอใช้ไฟ","บ้านเลขที่","หมู่","ตำบล","เลขมิเตอร์","ขนาด","เลขมิเตอร์เดิม (เพิ่มขนาด)","ขนาดเดิม (เพิ่มขนาด)","รหัสตำแหน่ง","Lat","Long","รหัสตำแหน่งเดิม","Lat เดิม","Long เดิม","เหตุผลเลิกใช้","หน่วยสุดท้าย","บันทึกเมื่อ"],body:a.map((r,i)=>[i+1,INST_LBL[r.kind],fmtDate(r.date),r.name||"",r.house||"",r.moo||"",r.tambon||"",r.meter,r.size||"",r.oldMeter||"",r.oldSize||"",r.code||"",num(r.lat),num(r.lng),r.fromCode||"",num(r.fromLat),num(r.fromLng),r.reason||"",num(r.lastRd),r.time||""]),w:[8,14,14,24,12,8,16,18,12,20,18,14,12,12,14,12,12,22,14,20]};
 }
 async function instExport(reg){
   const list=reg?instActive(null):instList.slice();
   if(!list.length){toast("ยังไม่มีรายการให้ส่งออก","m-warn");return}
   const sp=instExcel(list,reg);
-  const res=await saveXlsx([sp.head].concat(sp.body),sp.w,reg?"inst-registry-":"inst-",reg?"ผังมิเตอร์ปัจจุบัน":"ติดตั้งมิเตอร์");
+  const res=await saveXlsx([sp.head].concat(sp.body),sp.w,reg?"inst-registry-":"inst-",reg?"ผังมิเตอร์ปัจจุบัน":"งานติดตั้ง");
   toast(res==="declined"?"ยกเลิกการบันทึก":res==="fail"?"บันทึกไฟล์ไม่สำเร็จ ลองปุ่มคัดลอกรายการ":"ส่งออกแล้ว ("+list.length+" รายการ)",(res==="declined"||res==="fail")?"m-warn":"m-ok");
 }
 function instInit(){
   try{instList=JSON.parse(localStorage.getItem("mcinst")||"[]")||[]}catch(e){instList=[]}
   instList.forEach(r=>{if(!r.id)r.id=newId()});
   $("iDate").value=todayISO();
-  $("iSize").innerHTML='<option value="">(เลือกขนาด)</option>'+SIZES.map(z=>"<option>"+z+"</option>").join("");
+  const opt='<option value="">(เลือกขนาด)</option>'+SIZES.map(z=>"<option>"+z+"</option>").join("");
+  $("iSize").innerHTML=opt;$("iOldSize").innerHTML=opt;
   $("iReason").innerHTML='<option value="">(เลือกเหตุผล)</option>'+INST_REASONS.map(z=>"<option>"+z+"</option>").join("");
   document.querySelectorAll("#instTabs button").forEach(b=>{b.onclick=()=>instSetKind(b.dataset.ik);if(!INST_ENABLED.includes(b.dataset.ik))b.style.display="none"});
-  if(INST_ENABLED.length<2)$("instTabs").style.display="none";
+  if(INST_ENABLED.length<2)$("iKindCard").style.display="none";
   document.querySelectorAll(".idchip").forEach(b=>b.onclick=()=>{const d=new Date();d.setDate(d.getDate()+(+b.dataset.off));const p=n=>String(n).padStart(2,"0");$("iDate").value=d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())});
   $("iSide1").onclick=()=>instSetSide("1");$("iSide2").onclick=()=>instSetSide("2");
   $("iSeq").addEventListener("input",()=>{instSeqTouched=true;instUpdCode()});
   $("iSeqSug").onclick=()=>{if(!instSide){toast("เลือกฝั่งก่อน","m-warn");return}instSeqTouched=false;instRefreshSug()};
-  $("iSite").addEventListener("input",()=>{instRefreshSug()});
-  $("iMeter").addEventListener("change",instLookup);$("iMeter").addEventListener("input",()=>{instUpdCode()});
+  $("iMeter").addEventListener("change",instLookup);$("iOldMeter").addEventListener("change",instLookup);
   ["iLat","iLng"].forEach(id=>$(id).addEventListener("input",instUpdMap));
   $("iGps").onclick=instGps;
   $("iSave").onclick=instSaveRec;
