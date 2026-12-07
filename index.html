@@ -518,7 +518,8 @@ details.man summary{font-weight:800;color:var(--ac);padding:10px 0;cursor:pointe
 <div class="stepper" id="stepper"><div class="stp" data-s="1"><i>1</i><span>เลือกไฟล์</span></div><div class="stl"></div><div class="stp" data-s="2"><i>2</i><span>สแกน</span></div><div class="stl"></div><div class="stp" data-s="3"><i>3</i><span>ส่งออก</span></div></div>
 <input type="file" id="file" accept=".xlsx,.xls,.csv">
 <div id="cols" class="hide" style="margin-top:10px">
-<label style="display:flex;align-items:center;gap:8px;font-size:15px;color:var(--tx);margin-bottom:8px"><input type="checkbox" id="hh" checked style="width:20px;height:20px"> แถวแรกเป็นหัวตาราง</label>
+<label style="display:flex;align-items:center;gap:8px;font-size:15px;color:var(--tx);margin-bottom:8px"><input type="checkbox" id="hh" checked style="width:20px;height:20px"> มีแถวหัวตาราง</label>
+<label style="display:flex;align-items:center;gap:8px;font-size:15px;color:var(--tx);margin-bottom:8px">หัวตารางอยู่แถวที่ <input type="number" id="hrow" min="1" value="1" style="width:72px;padding:6px 8px;font-size:16px;border:1px solid var(--bd);border-radius:8px"> (ปรับเองได้)</label>
 <div class="row">
 <div><label>คอลัมน์เลขมิเตอร์</label><select id="cSn"></select></div>
 <div><label>ยี่ห้อ</label><select id="cBr"></select></div>
@@ -657,26 +658,49 @@ function beep(c){
 }
 function msg(t,c){const m=$("msg");m.className=c;m.textContent=({"m-ok":"✅ ","m-bad":"❌ ","m-warn":"⚠️ "}[c]||"")+t;m.style.display="block";m.style.animation="none";void m.offsetWidth;m.style.animation="";beep(c)}
 
-let hasHead=true;
+let hasHead=true,hRow=0;
+function detectHeader(){
+  let best=-1,bs=0;
+  const lim=Math.min(25,sheet.length);
+  for(let r=0;r<lim;r++){
+    const cells=(sheet[r]||[]).map(norm).filter(v=>v);
+    if(cells.length<3)continue;
+    const txt=cells.filter(v=>!/^[\d.,\s-]+$/.test(v)&&!/\d{6,}/.test(v));
+    let sc=txt.length+new Set(txt).size*0.1;
+    if(txt.some(v=>/pea\s*no|เลขที่ผลิตภัณฑ์|serial|เลขมิเตอร์|หมายเลข|เลขที่/i.test(v)))sc+=6;
+    if(txt.length<cells.length*0.6)sc-=4;
+    if(sc>bs+0.0001){bs=sc;best=r}
+  }
+  if(best<0||bs<3)return {has:false,row:0};
+  return {has:true,row:best};
+}
 function buildCols(){
   if(!sheet.length)return;
-  const first=sheet[0];
-  const head=first.map((h,i)=>hasHead?(norm(h)||("คอลัมน์ "+(i+1))):("คอลัมน์ "+(i+1)+" (เช่น "+norm(first[i]).slice(0,14)+")"));
+  if(hRow>=sheet.length)hRow=0;
+  const first=sheet[hasHead?hRow:0]||[];
+  const width=Math.max(first.length,...sheet.slice(0,30).map(r=>r.length));
+  const hd=(i)=>{const t=String(first[i]==null?"":first[i]).replace(/\s+/g," ").trim();return hasHead?(t||("คอลัมน์ "+(i+1))):("คอลัมน์ "+(i+1)+(t?" (เช่น "+t.slice(0,14)+")":""))};
+  const head=Array.from({length:width},(_,i)=>hd(i));
   const opts=(sel,none)=>{sel.innerHTML=(none?'<option value="-1">(ไม่มี)</option>':"")+head.map((h,i)=>`<option value="${i}">${esc(h)}</option>`).join("")};
   opts($("cSn"));opts($("cBr"),1);opts($("cMd"),1);opts($("cTp"),1);opts($("cSz"),1);
-  const find=(re)=>hasHead?first.map(h=>norm(h).toLowerCase()).findIndex(h=>re.test(h)):-1;
-  let i=find(/เลข|serial|meter|หมายเลข|sn|pea/);
+  const hl=head.map(h=>h.toLowerCase());
+  const find=(...res)=>{if(!hasHead)return -1;for(const re of res){const k=hl.findIndex(h=>re.test(h));if(k>=0)return k}return -1};
+  const body=hasHead?sheet.slice(hRow+1):sheet;
+  let i=find(/pea\s*no|เลขที่ผลิตภัณฑ์/,/เลขมิเตอร์|หมายเลขมิเตอร์/,/เลข|serial|meter|หมายเลข|sn|pea/);
   if(i<0){
-    let bc=0;const body=hasHead?sheet.slice(1):sheet;
-    first.forEach((_,c)=>{const n=body.filter(r=>{const v=norm(r[c]);return /^[A-Za-z0-9-]{6,}$/.test(v)&&/\d/.test(v)}).length;if(n>bc){bc=n;i=c}});
+    let bc=0;
+    for(let c=0;c<width;c++){const n=body.filter(r=>{const v=norm(r[c]);return /^[A-Za-z0-9*-]{6,}$/.test(v)&&/\d/.test(v)}).length;if(n>bc){bc=n;i=c}}
   }
   if(i<0)i=0;
   $("cSn").value=i;
-  $("cBr").value=find(/ยี่ห้อ|brand|make/);$("cMd").value=find(/รุ่น|model/);$("cTp").value=find(/ประเภท|type|phase|เฟส/);$("cSz").value=find(/ขนาด|size|amp|แอมป์/);
+  $("cBr").value=find(/ยี่ห้อ|brand|make/);$("cMd").value=find(/รุ่น|model|คำอธิบาย/);$("cTp").value=find(/ประเภท|type|phase|เฟส/);$("cSz").value=find(/ขนาด|size|amp|แอมป์/);
+  $("hrow").value=hRow+1;$("hrow").disabled=!hasHead;
   $("cols").classList.remove("hide");
-  $("info").textContent="พบ "+(hasHead?sheet.length-1:sheet.length)+" แถว ตรวจคอลัมน์ให้ถูกแล้วกด “ใช้รายการนี้”";
+  const n=body.filter(r=>r.some(v=>norm(v))).length;
+  $("info").textContent="พบ "+n+" แถวข้อมูล"+(hasHead&&hRow>0?" (ข้ามแถวหัวเรื่อง "+hRow+" แถว หัวตารางอยู่แถวที่ "+(hRow+1)+")":"")+" · ตรวจคอลัมน์ให้ถูกแล้วกด “ใช้รายการนี้”";
 }
 $("hh").onchange=()=>{hasHead=$("hh").checked;buildCols()};
+$("hrow").onchange=()=>{const v=Math.max(1,Math.min(sheet.length||1,parseInt($("hrow").value)||1));hRow=v-1;buildCols()};
 $("file").onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
   try{
@@ -684,7 +708,7 @@ $("file").onchange=async e=>{
     const wb=XLSX.read(await f.arrayBuffer(),{type:"array"});
     sheet=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:""});
     if(!sheet.length){$("info").textContent="ไฟล์ว่าง";return}
-    hasHead=!sheet[0].some(c=>/\d{6,}/.test(norm(c)));
+    const d=detectHeader();hasHead=d.has;hRow=d.row;
     $("hh").checked=hasHead;
     buildCols();
   }catch(err){$("info").textContent="อ่านไฟล์ไม่ได้ ลองบันทึกเป็น .xlsx แล้วโหลดใหม่"}
@@ -692,9 +716,11 @@ $("file").onchange=async e=>{
 
 $("apply").onclick=()=>{
   const a=+$("cSn").value,b=+$("cBr").value,c=+$("cMd").value,tp=+$("cTp").value,sz=+$("cSz").value,seen={};
-  const body=hasHead?sheet.slice(1):sheet;
+  const body=(hasHead?sheet.slice(hRow+1):sheet).filter(r=>r.some(v=>norm(v)));
   rows=[];let blank=0;const dup=[];
-  heads=sheet[0].map((h,i)=>hasHead?(String(h==null?"":h).trim()||("คอลัมน์ "+(i+1))):("คอลัมน์ "+(i+1)));
+  const hr=sheet[hasHead?hRow:0]||[];
+  const width=Math.max(hr.length,...sheet.slice(0,30).map(r=>r.length));
+  heads=Array.from({length:width},(_,i)=>hasHead?(String(hr[i]==null?"":hr[i]).replace(/\s+/g," ").trim()||("คอลัมน์ "+(i+1))):("คอลัมน์ "+(i+1)));
   body.forEach(r=>{
     const sn=norm(r[a]);
     if(!sn){blank++;return}
@@ -704,7 +730,7 @@ $("apply").onclick=()=>{
     rows.push({sn,brand:b>=0?norm(r[b]):"",model:c>=0?norm(r[c]):"",type:tp>=0?norm(r[tp]):"",size:sz>=0?norm(r[sz]):"",orig:heads.map((_,i)=>String(r[i]==null?"":r[i]).trim())});
   });
   found=[];extra=[];scanLog=[];reasons={};grpFilter=null;save();$("cols").classList.add("hide");
-  $("info").textContent="โหลดแล้ว "+rows.length+" เครื่อง (แถวในไฟล์ "+body.length+" · ว่าง "+blank+" · ซ้ำ "+dup.length+(dup.length?" เช่น "+dup.slice(0,3).join(", "):"")+")";
+  $("info").textContent="โหลดแล้ว "+rows.length+" เครื่อง (แถวข้อมูล "+body.length+" · ไม่มีเลข "+blank+" · ซ้ำ "+dup.length+(dup.length?" เช่น "+dup.slice(0,3).join(", "):"")+")";
   render();
 };
 
