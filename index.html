@@ -425,7 +425,7 @@ details.man summary{font-weight:800;color:var(--ac);padding:10px 0;cursor:pointe
 <li>กด “เลือกไฟล์” แล้วเลือกไฟล์ Excel รายการมิเตอร์ (แถวแรกควรเป็นหัวตาราง)</li>
 <li>ตรวจว่าโปรแกรมเลือกคอลัมน์ <b>เลขมิเตอร์ / ยี่ห้อ / รุ่น</b> ถูกหรือไม่ แล้วกด “ใช้รายการนี้”</li>
 <li>กด <b>📷 เปิดกล้องสแกน</b> แล้วส่องบาร์โค้ดหน้ามิเตอร์ทีละเครื่อง</li>
-<li>ป้ายผล: ✅ พบในรายการ · ⚠️ สแกนซ้ำ · ❌ ไม่อยู่ในรายการ</li>
+<li>ป้ายผล: ✅ พบในรายการ · ⚠️ สแกนซ้ำ · ❌ ไม่อยู่ในรายการ พร้อม <b>เสียงพูด</b> บอกผลทันที: “ตรวจพบ” / “ไม่พบ” / “สแกนซ้ำ” (ปิดได้ที่สวิตช์ 🗣️ เสียงพูด)</li>
 <li>ดูผลด้านล่าง: แท็บ <b>❌ ขาด</b> คือเครื่องที่ยังไม่เจอ กด “คัดลอกสรุป” ส่งเข้าไลน์ได้</li>
 <li>เลือก <b>รูปแบบส่งออก Excel</b> แล้วกด <b>📤 ส่งออก Excel</b>: <b>ผลตรวจทั้งหมด</b> (ทุกเครื่องในไฟล์เดียว มีคอลัมน์ สถานะ ตรวจพบ/ตรวจไม่พบ และเวลาที่สแกน กรองได้ พร้อมแท็บ ตรวจพบ, ตรวจไม่พบ, สรุป, นอกรายการ) · <b>เฉพาะตรวจพบ</b> · <b>เฉพาะตรวจไม่พบ</b></li>
 </ol></details>
@@ -453,7 +453,7 @@ details.man summary{font-weight:800;color:var(--ac);padding:10px 0;cursor:pointe
 <li><b>กล้องไม่เปิด:</b> กด “อนุญาต” ให้เบราว์เซอร์ใช้กล้อง ถ้าเคยกดไม่อนุญาต แตะไอคอนแม่กุญแจข้างช่องที่อยู่แล้วเปิดสิทธิ์กล้อง และไม่ควรเปิดจากไฟล์ที่เซฟไว้ (content://) ถ้ายังไม่ได้ ใช้ปุ่ม 🖼️ ถ่ายรูปบาร์โค้ด หรือพิมพ์เลขเอง</li>
 <li><b>สแกนไม่ติด:</b> ถ่ายใกล้ ๆ ตรง ๆ ไม่เอียง หลีกแสงสะท้อน เล็งเฉพาะบาร์โค้ด (ไม่ใช่เลขสัญญาหรือคิวอาร์)</li>
 <li><b>สแกนแล้วขึ้น ❌ ทั้งที่มีในไฟล์:</b> อาจเลือกคอลัมน์เลขมิเตอร์ผิด ลองติ๊ก “โหมดทดสอบ” แล้วสแกน จะเห็นข้อความจริงในโค้ด (ทดสอบเสร็จอย่าลืมเอาติ๊กออก)</li>
-<li><b>เสียงไม่ดัง:</b> เช็กว่ามือถือไม่ได้อยู่ในโหมดเงียบ และติ๊ก 🔊 เสียงเตือนไว้</li>
+<li><b>เสียงไม่ดัง:</b> เช็กว่ามือถือไม่ได้อยู่ในโหมดเงียบ และเปิดสวิตช์ 🔊 เสียงเตือน / 🗣️ เสียงพูด ไว้ · เสียงพูดภาษาไทยต้องมีเสียงภาษาไทยในเครื่อง (ตั้งค่า &gt; ภาษา &gt; ข้อความเป็นเสียง) ลองกด “ทดสอบเสียงพูด”</li>
 <li><b>ส่งออกไม่ได้:</b> กดอนุญาตตอนระบบถาม หรือใช้ “คัดลอกรายการ” ไปวางใน Excel แทน</li>
 <li><b>ปุ่มล้างข้อมูล:</b> ต้องกดสองครั้งกันพลาด “ล้างผลสแกน” ล้างเฉพาะที่สแกน · “ล้างรายการที่โหลด” ล้างรวมรายการจากไฟล์ Excel</li>
 </ul></details>
@@ -499,6 +499,8 @@ details.man summary{font-weight:800;color:var(--ac);padding:10px 0;cursor:pointe
 </div>
 <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:15px;color:var(--tx)"><input type="checkbox" id="test" style="width:20px;height:20px"> โหมดทดสอบ: แสดงข้อความดิบในโค้ด (ไม่นับผล)</label>
 <label style="display:flex;align-items:center;gap:8px;margin-top:6px;font-size:15px;color:var(--tx)"><input type="checkbox" id="snd" checked style="width:20px;height:20px"> 🔊 เสียงเตือนตอนสแกน</label>
+<label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:15px;color:var(--tx)"><input type="checkbox" id="voc" checked style="width:20px;height:20px"> 🗣️ เสียงพูด “ตรวจพบ / ไม่พบ / สแกนซ้ำ”</label>
+<div style="display:flex;align-items:center;gap:10px;margin-top:6px"><button type="button" id="vocTest" class="sec" style="min-height:40px;font-size:14px;padding:4px 14px">▶ ทดสอบเสียงพูด</button><div id="vocHint" style="font-size:13px;color:var(--warn);font-weight:700;line-height:1.4"></div></div>
 <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:15px;color:var(--tx)"><input type="checkbox" id="scn" style="width:20px;height:20px"> 🔫 ใช้เครื่องยิงบาร์โค้ด (ซ่อนปุ่มกล้อง)</label>
 <div id="raw" class="card hide" style="margin:8px 0 0"></div>
 <div id="msg"></div>
@@ -997,6 +999,48 @@ function emptyHtml(){
     else msg("iPhone: กดปุ่มแชร์ แล้วเลือก “เพิ่มไปยังหน้าจอโฮม” · Android: เมนูจุดสามจุด แล้วเลือก “เพิ่มลงในหน้าจอหลัก”","m-warn");
   };
   updUI();
+})();
+
+/* ===== เสียงพูดบอกผลสแกน: ตรวจพบ / ไม่พบ / สแกนซ้ำ ===== */
+(function(){
+  const synth=window.speechSynthesis,has=!!synth&&typeof SpeechSynthesisUtterance!=="undefined";
+  let th=null,vt=0;
+  const hint=()=>{
+    const h=$("vocHint");
+    if(!has){h.textContent="เบราว์เซอร์นี้ไม่รองรับเสียงพูด (มีแต่เสียงเตือน)";return}
+    const vs=synth.getVoices()||[];
+    h.textContent=(vs.length&&!th)?"⚠️ เครื่องนี้ยังไม่มีเสียงภาษาไทย ติดตั้งได้ที่ ตั้งค่า > ภาษา > ข้อความเป็นเสียง":"";
+  };
+  const pick=()=>{if(!has)return;const vs=synth.getVoices()||[];th=vs.find(v=>/^th([-_]|$)/i.test(v.lang))||vs.find(v=>/thai|ไทย/i.test(v.name))||null;hint()};
+  if(has){pick();try{synth.addEventListener("voiceschanged",pick)}catch(e){try{synth.onvoiceschanged=pick}catch(e2){}}}else hint();
+  const utter=w=>{const u=new SpeechSynthesisUtterance(w);u.lang="th-TH";if(th)u.voice=th;u.rate=1.05;u.pitch=1;u.volume=1;return u};
+  function say(w,delay){
+    if(!has||!$("voc").checked)return;
+    clearTimeout(vt);
+    vt=setTimeout(()=>{try{synth.cancel();synth.speak(utter(w))}catch(e){}},delay||0);
+  }
+  // iOS/Safari: unlock speech on the first touch
+  const unlock=()=>{
+    document.removeEventListener("pointerdown",unlock,true);document.removeEventListener("keydown",unlock,true);
+    if(!has)return;try{const u=new SpeechSynthesisUtterance(" ");u.volume=0;synth.speak(u)}catch(e){}
+  };
+  document.addEventListener("pointerdown",unlock,true);document.addEventListener("keydown",unlock,true);
+  try{const v=localStorage.getItem("mcvoice");if(v!==null)$("voc").checked=v==="1"}catch(e){}
+  $("voc").onchange=()=>{try{localStorage.setItem("mcvoice",$("voc").checked?"1":"0")}catch(e){}if(!$("voc").checked&&has){try{synth.cancel()}catch(e){}}};
+  $("vocTest").onclick=()=>{
+    if(!has){msg("เบราว์เซอร์นี้ไม่รองรับเสียงพูด","m-warn");return}
+    try{synth.cancel();["ตรวจพบ","ไม่พบ","สแกนซ้ำ"].forEach(w=>synth.speak(utter(w)))}catch(e){}
+    hint();
+  };
+  // map the on-screen result to a spoken word (beep plays first, then the voice)
+  const _msg=msg;
+  msg=function(t,c){
+    _msg(t,c);
+    const s=String(t),beep=$("snd").checked;
+    if(/^พบ ✓/.test(s))say("ตรวจพบ",beep?300:0);
+    else if(/^สแกน(ไปแล้ว|ซ้ำ)/.test(s))say("สแกนซ้ำ",beep?450:0);
+    else if(/^ไม่อยู่ในรายการ/.test(s))say("ไม่พบ",beep?500:0);
+  };
 })();
 </script>
 <script>if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){window.addEventListener("load",()=>{navigator.serviceWorker.register("./sw.js").catch(()=>{})})}</script>
