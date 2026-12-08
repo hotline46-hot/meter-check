@@ -486,12 +486,19 @@ details.man summary{font-weight:800;color:var(--ac);padding:10px 0;cursor:pointe
 .fnow{font-size:14px;color:var(--mu);margin:2px 0 4px}
 </style>
 <style id="rmcss">
-.rmhint{font-size:14px;color:var(--mu);margin-bottom:10px;line-height:1.5}
-.rmjoin{display:flex;gap:8px;margin-top:8px}.rmjoin input{flex:1;min-width:0;font-size:20px;letter-spacing:4px;text-align:center}.rmjoin button{flex:0 0 auto}.rmjoin input::placeholder{letter-spacing:0;font-size:16px}
-.rmrole{font-weight:700;color:var(--ac);margin-bottom:6px}
-.rmcode{font-size:15px;color:var(--mu);text-align:center;padding:8px;border:2px dashed var(--bd);border-radius:14px}
-.rmcode b{display:block;font-size:40px;letter-spacing:8px;color:var(--tx);font-family:ui-monospace,monospace}
-.rmst{font-size:14px;margin-top:6px;color:var(--tx)}
+#cRoom{padding-top:4px;padding-bottom:4px}
+.rmsum{font-weight:800;font-size:16px;color:var(--ac);padding:10px 0;cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px}
+.rmsum::-webkit-details-marker{display:none}
+.rmsum::after{content:"▾ แตะเพื่อเปิด";margin-left:auto;font-size:12px;font-weight:600;color:var(--mu);white-space:nowrap}
+#cRoom[open] .rmsum::after{content:"▴ พับ"}
+#cRoom[open]{padding-bottom:12px}
+.rmhint{font-size:13px;color:var(--mu);margin-bottom:8px;line-height:1.45}
+.rmjoin{display:flex;gap:8px;margin-top:8px}.rmjoin>*{flex:1}.rmjoin input{min-width:0;font-size:18px;letter-spacing:3px;text-align:center}.rmjoin input::placeholder{letter-spacing:0;font-size:15px}.rmjoin #rmJoin{flex:0 0 auto}
+#cRoom button{min-height:44px;font-size:15px;padding:6px 12px}
+.rmcode{font-size:14px;color:var(--mu);text-align:center;padding:6px;border:2px dashed var(--bd);border-radius:12px}
+.rmcode b{font-size:24px;letter-spacing:4px;color:var(--tx);font-family:ui-monospace,monospace;vertical-align:middle}
+.rmst{font-size:13px;margin-top:4px;color:var(--tx)}
+.rmbtns{display:flex;gap:6px;margin-top:8px}.rmbtns>*{flex:1;min-width:0}
 .rm-guest #c1,.rm-guest #wipe,.rm-guest #reset{display:none!important}
 </style>
 </head>
@@ -642,21 +649,20 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&get("mcfe
 </ul></details>
 </div>
 
-<div class="card" id="cRoom">
-<h2>👥 ตรวจร่วมกัน 2 เครื่อง (ออนไลน์)</h2>
+<details class="card" id="cRoom">
+<summary class="rmsum"><span id="rmSum">👥 ตรวจร่วมกัน 2 เครื่อง (ออนไลน์)</span></summary>
 <div id="rmOff">
-<div class="rmhint">เครื่องที่มีรายการ Excel กด <b>สร้างห้อง</b> จะได้รหัส 6 หลัก แล้วให้อีกเครื่องใส่รหัสกด <b>เข้าห้อง</b> ทั้งสองเครื่องจะเห็นผลสแกนเดียวกันทันที (สูงสุด 2 เครื่อง ต้องมีอินเทอร์เน็ต)</div>
-<button id="rmHost" style="width:100%">📡 สร้างห้อง (เครื่องหลัก)</button>
+<div class="rmhint">เครื่องที่มีรายการ Excel กด <b>สร้างห้อง</b> ได้รหัส 6 หลัก ให้อีกเครื่องใส่รหัสกด <b>เข้าห้อง</b> จะเห็นผลสแกนเดียวกันทันที (สูงสุด 2 เครื่อง)</div>
+<div class="rmjoin"><button id="rmHost">📡 สร้างห้อง</button></div>
 <div class="rmjoin"><input type="text" id="rmCode" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="รหัสห้อง 6 หลัก"><button id="rmJoin">🔗 เข้าห้อง</button></div>
 </div>
 <div id="rmOn" class="hide">
-<div id="rmRole" class="rmrole"></div>
-<div class="rmcode">รหัสห้อง <b id="rmC">------</b></div>
+<div class="rmcode"><span id="rmRole"></span> · รหัสห้อง <b id="rmC">------</b></div>
 <div id="rmSt" class="rmst"></div>
 <div id="rmPeer" class="rmst"></div>
-<div class="row" style="margin-top:8px"><button id="rmCopy" class="sec">📋 คัดลอกรหัส</button><button id="rmKick" class="sec hide">🔄 ปลดเครื่องรอง</button><button id="rmLeave" class="sec">ออกจากห้อง</button></div>
+<div class="rmbtns"><button id="rmCopy" class="sec">📋 คัดลอกรหัส</button><button id="rmKick" class="sec hide">🔄 ปลดเครื่องรอง</button><button id="rmLeave" class="sec">ออกจากห้อง</button></div>
 </div>
-</div>
+</details>
 
 <div class="card" id="c1">
 <h2>1) โหลดไฟล์ Excel รายการมิเตอร์</h2>
@@ -1656,12 +1662,12 @@ function markSaved(){lastSaved=nowStr();save();if(window.bkUpd)bkUpd()}
   function status(s){st=s;paint()}
   function paint(){
     const on=!!R;$("rmOff").classList.toggle("hide",on);$("rmOn").classList.toggle("hide",!on);
-    if(!on)return;
+    if(!on){$("rmSum").textContent="👥 ตรวจร่วมกัน 2 เครื่อง (ออนไลน์)";return}
     document.body.classList.toggle("rm-guest",R.role==="guest");
     $("rmC").textContent=R.code;
-    $("rmRole").textContent=R.role==="host"?"📡 เครื่องนี้เป็นเครื่องหลัก":"📲 เครื่องนี้เป็นเครื่องรอง";
+    $("rmRole").textContent=R.role==="host"?"📡 เครื่องหลัก":"📲 เครื่องรอง";
     const S={wait:["🟡","กำลังเชื่อมต่อ…"],up:["🟢","ออนไลน์"],down:["🔴","ไม่มีอินเทอร์เน็ต กำลังลองใหม่ (สแกนต่อได้ ข้อมูลจะส่งเมื่อกลับมาออนไลน์)"],nolib:["🔴","โหลดระบบออนไลน์ไม่ได้ ตรวจอินเทอร์เน็ตแล้วกดเข้าห้องใหม่"],bad:["🔴","ถอดรหัสข้อมูลไม่ได้ ตรวจรหัสห้องให้ตรงกัน"],nohost:["🟡","ยังไม่พบเครื่องหลัก ตรวจรหัสห้อง หรือให้เครื่องหลักเปิดแอปไว้"]}[st]||["⚪",""];
-    $("rmSt").textContent=S[0]+" "+S[1];
+    $("rmSt").textContent=S[0]+" "+S[1]+(st==="up"||st==="nohost"?" · เซิร์ฟเวอร์ "+(bi%BROKERS.length+1):"");
     let p="";
     if(R.role==="host"){p=R.guest?"👥 เครื่องรองเชื่อมต่ออยู่ (2/2 เครื่อง)":"⏳ รอเครื่องรองใส่รหัส "+R.code+" (1/2 เครื่อง)"}
     else{
@@ -1672,12 +1678,14 @@ function markSaved(){lastSaved=nowStr();save();if(window.bkUpd)bkUpd()}
     }
     if(upAt)p+=(p?" · ":"")+"อัปเดตล่าสุด "+upAt;
     $("rmPeer").textContent=p;
+    const two=R.role==="host"?!!R.guest:(G.ok&&G.host&&G.host.on);
+    $("rmSum").textContent="👥 ห้อง "+R.code+" · "+S[0]+" "+(st==="up"?(two?"2/2 เครื่อง":(R.role==="host"?"รอเครื่องรอง":"รอเครื่องหลัก")):S[1].split(" ")[0]);
     $("rmKick").classList.toggle("hide",!(R.role==="host"&&R.guest));
     $("rmLeave").textContent=R.role==="host"?"⛔ ปิดห้อง":"🚪 ออกจากห้อง";
   }
   $("rmHost").onclick=()=>{
     R={role:"host",code:String(100000+Math.floor(Math.random()*900000)),rev:0,guest:null,done:[]};keep();upAt="";
-    connect();paint();msg("สร้างห้องแล้ว ให้อีกเครื่องใส่รหัส "+R.code,"m-ok");
+    $("cRoom").open=true;connect();paint();msg("สร้างห้องแล้ว ให้อีกเครื่องใส่รหัส "+R.code,"m-ok");
   };
   $("rmJoin").onclick=()=>{
     const code=($("rmCode").value||"").replace(/\D/g,"");
@@ -1710,6 +1718,8 @@ function markSaved(){lastSaved=nowStr();save();if(window.bkUpd)bkUpd()}
     if(!cli||!cli.connected||Date.now()-hidAt>8000){const c=cli;cli=null;try{c&&c.end(true)}catch(e){}connect()}
   });
   window.addEventListener("pagehide",()=>{if(R&&R.role==="guest")guestDiff()});
+  try{$("cRoom").open=localStorage.getItem("pmopen")==="1"}catch(e){}
+  $("cRoom").addEventListener("toggle",()=>{try{localStorage.setItem("pmopen",$("cRoom").open?"1":"0")}catch(e){}});
   paint();
   if(R)connect();
 })();
