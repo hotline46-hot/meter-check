@@ -1608,7 +1608,7 @@ function markSaved(){lastSaved=nowStr();save();if(window.bkUpd)bkUpd()}
     cli=c;
     const failT=setTimeout(()=>{if(cli===c&&!everUp&&BROKERS.length>1){try{c.end(true)}catch(e){}bi++;connect()}},12000);
     c.on("connect",async()=>{
-      if(cli!==c)return;everUp=true;clearTimeout(failT);status("up");
+      if(cli!==c)return;everUp=true;lock();clearTimeout(failT);status("up");
       if(R.role==="host"){
         if(R.guest)guestSeen=Date.now();
         c.subscribe(T+"/g",{qos:1});
@@ -1644,6 +1644,7 @@ function markSaved(){lastSaved=nowStr();save();if(window.bkUpd)bkUpd()}
       }catch(e){}
       try{c.end(false)}catch(e){}
     }
+    if(window.pmUnlock)pmUnlock();
     R=null;keep();G={base:null,s:null,ok:false,host:null,seen:false};base0=null;lastS="";lastB="";nChunk={b:0,s:0};
     document.body.classList.remove("rm-guest");
     status("");paint();
@@ -1699,7 +1700,15 @@ function markSaved(){lastSaved=nowStr();save();if(window.bkUpd)bkUpd()}
   document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#wipe,#reset,#apply");if(b&&R&&R.role==="guest"){e.stopPropagation();e.preventDefault();msg("เครื่องรองล้างข้อมูลไม่ได้ ทำได้ที่เครื่องหลัก","m-warn")}},true);
   const _setMode=setMode;setMode=function(m){_setMode(m);$("cRoom").classList.toggle("hide",m!=="check")};
   setMode(mode);
-  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&cli&&!cli.connected){try{cli.reconnect()}catch(e){}}});
+  // กลับเข้าแอป: ต่อห้องใหม่ทันที · ระหว่างอยู่ในห้องกันจอดับ
+  let wl=null,hidAt=0;
+  async function lock(){if(R&&!wl&&"wakeLock" in navigator&&document.visibilityState==="visible"){try{wl=await navigator.wakeLock.request("screen");wl.addEventListener("release",()=>{wl=null})}catch(e){}}}
+  window.pmUnlock=()=>{try{wl&&wl.release()}catch(e){}wl=null};
+  document.addEventListener("visibilitychange",()=>{
+    if(document.visibilityState==="hidden"){hidAt=Date.now();if(R&&R.role==="guest")guestDiff();return}
+    if(!R)return;lock();
+    if(!cli||!cli.connected||Date.now()-hidAt>8000){const c=cli;cli=null;try{c&&c.end(true)}catch(e){}connect()}
+  });
   window.addEventListener("pagehide",()=>{if(R&&R.role==="guest")guestDiff()});
   paint();
   if(R)connect();
