@@ -477,6 +477,7 @@ details.man summary{font-weight:800;color:var(--ac);padding:10px 0;cursor:pointe
 #festFx i{position:absolute;top:-40px;font-style:normal;opacity:.55;animation:festFall linear infinite}
 @keyframes festFall{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(110vh) rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){#festFx{display:none}.festDeco{animation:none}}
+.festDeco{animation:none!important}
 .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:8px;margin-top:8px}
 .fopt{display:flex!important;flex-direction:column;align-items:center;gap:2px;padding:10px 6px!important;min-height:0!important;border-radius:16px!important;border:2px solid var(--bd)!important;background:var(--surface,#fff)!important;color:var(--tx)!important;font-size:14px!important;font-weight:700;box-shadow:none!important;cursor:pointer}
 .fopt b{font-size:26px;line-height:1.1}
@@ -547,7 +548,9 @@ function autoFest(now){
 window.autoFest=autoFest;
 const get=(k,v)=>{try{const x=localStorage.getItem(k);return x===null?v:x}catch(e){return v}};
 const set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-function cur(){const s=get("mcfest","auto");return s==="auto"?autoFest():(s==="none"?"":(F[s]?s:""))}
+/* ธีมเทศกาล: ใช้แบบอัตโนมัติตามวันที่ ซ่อนหมวดเลือกธีม ปิดเอฟเฟกต์ลอย (เปิดกลับ: FEST_UI=true) */
+const FEST_UI=false;
+function cur(){if(!FEST_UI)return autoFest();const s=get("mcfest","auto");return s==="auto"?autoFest():(s==="none"?"":(F[s]?s:""))}
 function vars(id){const c=F[id].c,k=["f1","f2","f3","fgold","fac","fbd","fbg1","fbg2","facd","fd1","fd2"];return k.map((n,i)=>"--"+n+":"+c[i]).join(";")}
 function apply(){
  const id=cur(),r=document.documentElement;
@@ -564,11 +567,12 @@ function deco(id){
  if(hero){if(!dd){dd=document.createElement("span");dd.className="festDeco";dd.setAttribute("aria-hidden","true");hero.appendChild(dd)}dd.textContent=F[id].e;
   if(!bn){bn=document.createElement("div");bn.id="festBanner";hero.insertAdjacentElement("afterend",bn)}bn.textContent=F[id].g}
  fx&&fx.remove();
- if(get("mcfestfx","1")==="1"){fx=document.createElement("div");fx.id="festFx";fx.setAttribute("aria-hidden","true");const p=Array.from(F[id].p);let h="";
+ if(FEST_UI&&get("mcfestfx","1")==="1"){fx=document.createElement("div");fx.id="festFx";fx.setAttribute("aria-hidden","true");const p=Array.from(F[id].p);let h="";
   for(let i=0;i<12;i++){h+='<i style="left:'+(Math.random()*96).toFixed(1)+'%;font-size:'+(14+Math.random()*12).toFixed(0)+'px;animation-duration:'+(9+Math.random()*9).toFixed(1)+'s;animation-delay:-'+(Math.random()*18).toFixed(1)+'s">'+p[i%p.length]+'</i>'}
   fx.innerHTML=h;document.body.appendChild(fx)}
 }
 function ui(){
+ if(!FEST_UI)return;
  const bk=document.getElementById("cBk");if(!bk||document.getElementById("cFest"))return;
  const c=document.createElement("div");c.className="card";c.id="cFest";
  c.innerHTML='<h2>🎨 ธีมเทศกาล</h2><div class="fnow" id="fNow"></div><div class="fgrid" id="fGrid"></div><label style="display:flex;align-items:center;gap:8px;margin-top:12px;font-size:15px;color:var(--tx)"><input type="checkbox" id="fFx" style="width:20px;height:20px"> ✨ เอฟเฟกต์ลอยบนหน้าจอ</label>';
@@ -631,7 +635,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&get("mcfe
 <li><b>🕘 ประวัติการสแกน</b> เก็บเวลาและผลของทุกครั้งที่สแกน ส่งออกไปกับไฟล์ Excel (แท็บ “ประวัติสแกน”)</li>
 <li><b>แตะรายการในแท็บ ❌ ขาด</b> เพื่อบันทึก ตรวจพบด้วยสายตา (ไม่ได้สแกน) หรือเหตุผลที่ไม่พบ เช่น สูญหาย / รื้อถอน / ผู้ใช้ไม่อยู่ ไปปรากฏในคอลัมน์ “หมายเหตุ / เหตุผล” ของไฟล์ Excel</li>
 <li><b>📊 แยกตาม</b> ดูความคืบหน้าแยกตามขนาด ยี่ห้อ หรือคอลัมน์อะไรก็ได้ในไฟล์ Excel (เช่น หมู่) แตะกลุ่มเพื่อกรองรายการ</li>
-<li><b>🎨 ธีมเทศกาล</b> ท้ายหน้า เลือกธีมเองได้ หรือตั้ง “อัตโนมัติ” ให้เปลี่ยนตามเทศกาล (ปีใหม่ ตรุษจีน วาเลนไทน์ สงกรานต์ วันแม่ ลอยกระทง ฮาโลวีน วันพ่อ คริสต์มาส ฯลฯ)</li>
+<li><b>🎨 ธีมเทศกาล</b> แอปเปลี่ยนสีและลายตามเทศกาลให้อัตโนมัติ (ปีใหม่ ตรุษจีน สงกรานต์ ลอยกระทง คริสต์มาส ฯลฯ) นอกช่วงเทศกาลจะเป็นธีมปกติ</li>
 <li><b>💾 สำรอง / กู้คืนข้อมูล</b> ท้ายหน้า ใช้ย้ายข้อมูลไปเครื่องอื่นหรือกู้คืนหลังล้างข้อมูลเบราว์เซอร์ แอปเตือนเมื่อมีผลสแกนใหม่ที่ยังไม่ได้ส่งออก</li>
 </ul></details>
 <details class="man"><summary>📲 ทำไอคอนบนหน้าจอมือถือ</summary><ol>
