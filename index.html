@@ -450,9 +450,137 @@ details.man summary{font-weight:800;color:var(--ac);padding:10px 0;cursor:pointe
 .schips .sb{margin:0;min-height:48px;font-size:15px}
 .srow{display:flex;gap:8px;margin-top:8px}.srow input{flex:1}.srow button{flex:0 0 90px}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .gi{background:rgba(255,255,255,.07)}:root:not([data-theme="light"]) .gi.on{background:rgba(242,183,5,.16)}:root:not([data-theme="light"]) .rb{color:#ffd24d}:root:not([data-theme="light"]) .bkl{background:rgba(255,255,255,.08);color:#e5c9ff;border-color:rgba(229,201,255,.4)}:root:not([data-theme="light"]) .sheetbox{background:#21152e}}
+
+/* ===== FESTIVAL THEMES : ธีมเทศกาล ===== */
+:root[data-fest]{--ac:var(--fac);--gold:var(--fgold);--bd:var(--fbd);--bg:var(--fbg1)}
+:root[data-fest] body{background:linear-gradient(180deg,var(--fbg1) 0%,#fff 45%,var(--fbg2) 100%) fixed}
+:root[data-fest] body::after{opacity:0}
+:root[data-fest] .hero{background:linear-gradient(135deg,var(--f1),var(--f2) 60%,var(--f3))!important;box-shadow:0 16px 34px color-mix(in srgb,var(--f1) 35%,transparent)}
+:root[data-fest] .hero::after{background:linear-gradient(90deg,var(--fgold),#fff,var(--fgold))}
+:root[data-fest] #appbar{background:linear-gradient(135deg,var(--f1),var(--f2))}
+:root[data-fest] #mainTabs{border-top-color:var(--fgold)}
+:root[data-fest] .card h2{color:var(--fac)}
+:root[data-fest] .mtabs button.on,:root[data-fest] #modes button.on{background:linear-gradient(135deg,var(--f2),var(--f1))!important;color:#fff!important}
+@media (prefers-color-scheme:dark){
+:root[data-fest]:not([data-theme="light"]){--ac:var(--facd);--bd:color-mix(in srgb,var(--facd) 30%,#222)}
+:root[data-fest]:not([data-theme="light"]) body{background:linear-gradient(180deg,var(--fd1) 0%,var(--fd2) 100%) fixed}
+:root[data-fest]:not([data-theme="light"]) .card h2{color:var(--facd)}
+}
+:where(:root[data-fest]) button,:where(:root[data-fest]) .big,:where(:root[data-fest]) input[type=file]::file-selector-button{background:linear-gradient(135deg,var(--f2),var(--f1));box-shadow:0 8px 20px color-mix(in srgb,var(--f1) 35%,transparent)}
+:where(:root[data-fest]) .rpcard.big{background:var(--f2);border-color:var(--f2)}
+:root[data-fest] button.sec{color:var(--ac)}
+:root[data-fest] .hero .sub{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+.festDeco{position:absolute;right:10px;top:6px;font-size:30px;line-height:1;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3));animation:festSway 3s ease-in-out infinite}
+@keyframes festSway{50%{transform:rotate(-12deg) scale(1.08)}}
+#festBanner{margin:-4px 0 12px;padding:8px 14px;border-radius:999px;text-align:center;font-weight:800;font-size:15px;color:#fff;background:linear-gradient(90deg,var(--f1),var(--f2),var(--f3));box-shadow:0 6px 16px rgba(0,0,0,.15);text-shadow:0 1px 2px rgba(0,0,0,.35)}
+#festFx{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}
+#festFx i{position:absolute;top:-40px;font-style:normal;opacity:.55;animation:festFall linear infinite}
+@keyframes festFall{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(110vh) rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#festFx{display:none}.festDeco{animation:none}}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:8px;margin-top:8px}
+.fopt{display:flex!important;flex-direction:column;align-items:center;gap:2px;padding:10px 6px!important;min-height:0!important;border-radius:16px!important;border:2px solid var(--bd)!important;background:var(--surface,#fff)!important;color:var(--tx)!important;font-size:14px!important;font-weight:700;box-shadow:none!important;cursor:pointer}
+.fopt b{font-size:26px;line-height:1.1}
+.fopt small{font-size:11.5px;font-weight:500;color:var(--mu)}
+.fopt .sw{display:block;width:100%;height:6px;border-radius:3px;margin-top:4px}
+.fopt.on{border-color:var(--ac)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 25%,transparent)!important}
+.fnow{font-size:14px;color:var(--mu);margin:2px 0 4px}
+</style>
+<style id="rmcss">
+.rmhint{font-size:14px;color:var(--mu);margin-bottom:10px;line-height:1.5}
+.rmjoin{display:flex;gap:8px;margin-top:8px}.rmjoin input{flex:1;min-width:0;font-size:20px;letter-spacing:4px;text-align:center}.rmjoin button{flex:0 0 auto}.rmjoin input::placeholder{letter-spacing:0;font-size:16px}
+.rmrole{font-weight:700;color:var(--ac);margin-bottom:6px}
+.rmcode{font-size:15px;color:var(--mu);text-align:center;padding:8px;border:2px dashed var(--bd);border-radius:14px}
+.rmcode b{display:block;font-size:40px;letter-spacing:8px;color:var(--tx);font-family:ui-monospace,monospace}
+.rmst{font-size:14px;margin-top:6px;color:var(--tx)}
+.rm-guest #c1,.rm-guest #wipe,.rm-guest #reset{display:none!important}
 </style>
 </head>
 <body>
+<script>
+/* ===== FESTIVAL THEMES : ธีมเทศกาล ===== */
+(function(){
+const F={
+ newyear:{n:"ปีใหม่",e:"🎆",p:"✨🎉🎊⭐",g:"🎆 สวัสดีปีใหม่ · Happy New Year 🎉",d:"26 ธ.ค. – 5 ม.ค.",c:["#0b1d4f","#1f3a93","#c9a227","#ffd24d","#1f3a93","#d6dcf5","#e8ecff","#fff6d8","#9fb4ff","#0a1030","#1a1a3a"]},
+ children:{n:"วันเด็ก",e:"🎈",p:"🎈🧸🍭⭐",g:"🎈 สุขสันต์วันเด็กแห่งชาติ 🧸",d:"เสาร์ที่ 2 ของ ม.ค.",c:["#e8590c","#ff6b6b","#4dabf7","#ffd43b","#e8590c","#ffe0c2","#fff4e6","#e7f5ff","#ffc078","#2a1a10","#10202e"]},
+ cny:{n:"ตรุษจีน",e:"🧧",p:"🧧🏮🍊✨",g:"🧧 ซินเจียยู่อี่ ซินนี้ฮวดไช้ 🏮",d:"ตามปฏิทินจีน",c:["#7a0a0a","#c1121f","#e85d04","#ffc300","#b5121b","#f5c6c6","#fff0e6","#fff8d6","#ff8a8a","#2a0808","#3a1505"]},
+ valentine:{n:"วาเลนไทน์",e:"💖",p:"💖🌹💕💗",g:"💖 Happy Valentine's Day 🌹",d:"7 – 15 ก.พ.",c:["#a4133c","#ff4d6d","#ff8fa3","#ffccd5","#c9184a","#ffd6e0","#fff0f3","#ffe5ec","#ff8fa3","#2a0a14","#3a1020"]},
+ songkran:{n:"สงกรานต์",e:"💦",p:"💦🌼💧🌸",g:"💦 สุขสันต์วันสงกรานต์ · ปีใหม่ไทย 🌼",d:"10 – 17 เม.ย.",c:["#0077b6","#00b4d8","#48cae4","#ffd166","#0077b6","#caf0f8","#e0f7ff","#fff9e0","#7fdcff","#06202e","#0a2a3a"]},
+ buddhist:{n:"วันพระ/พุทธ",e:"🪷",p:"🪷🕯️✨",g:"🪷 วันสำคัญทางพุทธศาสนา · ทำบุญ ตักบาตร 🕯️",d:"มาฆะ·วิสาขะ·อาสาฬหะ·เข้าพรรษา",c:["#7f4f24","#b08968","#d4a017","#ffd60a","#9c6644","#ede0d4","#fdf6ec","#fff3c4","#e6ccb2","#1e150d","#2a1d10"]},
+ mother:{n:"วันแม่",e:"💙",p:"💙🤍🌼",g:"💙 สุขสันต์วันแม่แห่งชาติ · 12 สิงหาคม 🤍",d:"6 – 12 ส.ค.",c:["#1d4e89","#3a86ff","#8ecae6","#cfe8ff","#1d63c9","#d0e2ff","#eaf3ff","#ffffff","#8ecae6","#0a1628","#0f2140"]},
+ vegetarian:{n:"กินเจ",e:"🚩",p:"🚩🥬🟡",g:"🚩 เทศกาลกินเจ · อิ่มบุญ สุขภาพดี 🥬",d:"เดือน 9 ตามปฏิทินจีน",c:["#9d0208","#d00000","#f4a300","#ffd60a","#c1121f","#fff0a8","#fffbe0","#fff3b0","#ffba08","#2a0505","#2a2005"]},
+ halloween:{n:"ฮาโลวีน",e:"🎃",p:"🎃👻🦇🍬",g:"🎃 Happy Halloween 👻",d:"24 ต.ค. – 1 พ.ย.",c:["#1a0b2e","#4a1a6b","#ff7518","#ff7518","#d35400","#ffd8b5","#fff1e0","#f0e0ff","#ffa94d","#120818","#1f0d1a"]},
+ loykrathong:{n:"ลอยกระทง",e:"🪷",p:"🕯️✨🌕🪷",g:"🪷 สุขสันต์วันลอยกระทง 🌕",d:"วันเพ็ญเดือน 12",c:["#0b2545","#13315c","#1b998b","#ffd166","#13315c","#cfe0f5","#e6eef8","#fff4d6","#9ad1d4","#06101f","#0b1f2e"]},
+ father:{n:"วันพ่อ",e:"💛",p:"💛🌼⭐",g:"💛 สุขสันต์วันพ่อแห่งชาติ · 5 ธันวาคม 🌼",d:"1 – 7 ธ.ค.",c:["#7a5a00","#b8860b","#e0ac00","#fff3b0","#9a6f00","#fff0a0","#fffbe0","#fff3c0","#ffd60a","#1e1800","#2a2205"]},
+ christmas:{n:"คริสต์มาส",e:"🎄",p:"❄️🎁⭐❄️",g:"🎄 Merry Christmas · สุขสันต์วันคริสต์มาส 🎅",d:"8 – 25 ธ.ค.",c:["#0b4d2c","#146b3a","#bb2528","#f8b229","#146b3a","#cfe8d6","#eef8f1","#fff0f0","#7fd8a0","#071a10","#1a0a0a"]}
+};
+window.FEST=F;
+// วันตรุษจีน (วันที่ 1 เดือน 1 จีน)
+const CNY={2025:"01-29",2026:"02-17",2027:"02-06",2028:"01-26",2029:"02-13",2030:"02-03",2031:"01-23",2032:"02-11",2033:"01-31",2034:"02-19",2035:"02-08",2036:"01-28",2037:"02-15",2038:"02-04",2039:"01-24",2040:"02-12"};
+const day=86400000,D=(y,m,d)=>new Date(y,m-1,d);
+const inR=(t,a,b)=>t>=a.getTime()&&t<=b.getTime()+day-1;
+function fullMoons(y){const ref=Date.UTC(2000,0,21,4,40),syn=29.530588853*day,out=[];let k=Math.floor((Date.UTC(y,0,1)-ref)/syn);for(;;k++){const t=ref+k*syn;if(t>Date.UTC(y+1,0,1))break;const th=new Date(t+7*3600000);out.push(D(th.getUTCFullYear(),th.getUTCMonth()+1,th.getUTCDate()))}return out}
+function autoFest(now){
+ now=now||new Date();const y=now.getFullYear(),t=now.getTime();
+ if(inR(t,D(y,12,26),D(y,12,31))||inR(t,D(y,1,1),D(y,1,5)))return"newyear";
+ if(CNY[y]){const[m,d]=CNY[y].split("-").map(Number),c=D(y,m,d);if(inR(t,new Date(c-3*day),new Date(+c+4*day)))return"cny"}
+ {const j1=D(y,1,1),sat=D(y,1,1+((6-j1.getDay()+7)%7)+7);if(inR(t,new Date(sat-4*day),sat))return"children"}
+ if(inR(t,D(y,2,7),D(y,2,15)))return"valentine";
+ if(inR(t,D(y,4,10),D(y,4,17)))return"songkran";
+ if(inR(t,D(y,8,6),D(y,8,12)))return"mother";
+ {const fm=fullMoons(y).find(d=>d>=D(y,10,29)&&d<D(y,11,28));if(fm&&inR(t,new Date(fm-4*day),new Date(+fm+day)))return"loykrathong"}
+ if(inR(t,D(y,10,24),D(y,11,1)))return"halloween";
+ if(inR(t,D(y,12,1),D(y,12,7)))return"father";
+ if(inR(t,D(y,12,8),D(y,12,25)))return"christmas";
+ return"";
+}
+window.autoFest=autoFest;
+const get=(k,v)=>{try{const x=localStorage.getItem(k);return x===null?v:x}catch(e){return v}};
+const set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+function cur(){const s=get("mcfest","auto");return s==="auto"?autoFest():(s==="none"?"":(F[s]?s:""))}
+function vars(id){const c=F[id].c,k=["f1","f2","f3","fgold","fac","fbd","fbg1","fbg2","facd","fd1","fd2"];return k.map((n,i)=>"--"+n+":"+c[i]).join(";")}
+function apply(){
+ const id=cur(),r=document.documentElement;
+ let st=document.getElementById("festVars");if(!st){st=document.createElement("style");st.id="festVars";document.head.appendChild(st)}
+ const mc=document.querySelector('meta[name="theme-color"]');
+ if(!id){r.removeAttribute("data-fest");st.textContent="";if(mc)mc.content="#4b1c73"}
+ else{r.setAttribute("data-fest",id);st.textContent=":root[data-fest]{"+vars(id)+"}";if(mc)mc.content=F[id].c[0]}
+ if(document.body)deco(id);
+}
+function deco(id){
+ const hero=document.querySelector(".hero");
+ let dd=document.querySelector(".festDeco"),bn=document.getElementById("festBanner"),fx=document.getElementById("festFx");
+ if(!id){dd&&dd.remove();bn&&bn.remove();fx&&fx.remove();return}
+ if(hero){if(!dd){dd=document.createElement("span");dd.className="festDeco";dd.setAttribute("aria-hidden","true");hero.appendChild(dd)}dd.textContent=F[id].e;
+  if(!bn){bn=document.createElement("div");bn.id="festBanner";hero.insertAdjacentElement("afterend",bn)}bn.textContent=F[id].g}
+ fx&&fx.remove();
+ if(get("mcfestfx","1")==="1"){fx=document.createElement("div");fx.id="festFx";fx.setAttribute("aria-hidden","true");const p=Array.from(F[id].p);let h="";
+  for(let i=0;i<12;i++){h+='<i style="left:'+(Math.random()*96).toFixed(1)+'%;font-size:'+(14+Math.random()*12).toFixed(0)+'px;animation-duration:'+(9+Math.random()*9).toFixed(1)+'s;animation-delay:-'+(Math.random()*18).toFixed(1)+'s">'+p[i%p.length]+'</i>'}
+  fx.innerHTML=h;document.body.appendChild(fx)}
+}
+function ui(){
+ const bk=document.getElementById("cBk");if(!bk||document.getElementById("cFest"))return;
+ const c=document.createElement("div");c.className="card";c.id="cFest";
+ c.innerHTML='<h2>🎨 ธีมเทศกาล</h2><div class="fnow" id="fNow"></div><div class="fgrid" id="fGrid"></div><label style="display:flex;align-items:center;gap:8px;margin-top:12px;font-size:15px;color:var(--tx)"><input type="checkbox" id="fFx" style="width:20px;height:20px"> ✨ เอฟเฟกต์ลอยบนหน้าจอ</label>';
+ bk.parentNode.insertBefore(c,bk);
+ const opts=[["auto","🗓️","อัตโนมัติ","เปลี่ยนตามวันที่",null],["none","⚡","ปกติ","ธีมเดิม PEA",["#3b0f63","#8a3fb5"]]].concat(Object.keys(F).map(k=>[k,F[k].e,F[k].n,F[k].d,[F[k].c[0],F[k].c[2]]]));
+ const g=document.getElementById("fGrid");
+ g.innerHTML=opts.map(o=>'<button type="button" class="fopt" data-f="'+o[0]+'"><b>'+o[1]+'</b>'+o[2]+'<small>'+o[3]+'</small>'+(o[4]?'<span class="sw" style="background:linear-gradient(90deg,'+o[4][0]+','+o[4][1]+')"></span>':'<span class="sw" style="background:linear-gradient(90deg,#ff4d6d,#ffd166,#00b4d8,#146b3a)"></span>')+'</button>').join("");
+ g.onclick=e=>{const b=e.target.closest(".fopt");if(!b)return;set("mcfest",b.dataset.f);apply();mark()};
+ const fx=document.getElementById("fFx");fx.checked=get("mcfestfx","1")==="1";fx.onchange=()=>{set("mcfestfx",fx.checked?"1":"0");deco(cur())};
+ mark();
+}
+function mark(){
+ const s=get("mcfest","auto"),id=cur();
+ document.querySelectorAll("#fGrid .fopt").forEach(b=>b.classList.toggle("on",b.dataset.f===s));
+ const n=document.getElementById("fNow");if(n)n.textContent=s==="auto"?(id?"ตอนนี้ใช้: "+F[id].e+" "+F[id].n+" (เลือกให้อัตโนมัติตามวันที่)":"ตอนนี้ไม่ตรงเทศกาล ใช้ธีมปกติ (จะเปลี่ยนเองเมื่อถึงเทศกาล)"):(id?"ตอนนี้ใช้: "+F[id].e+" "+F[id].n:"ตอนนี้ใช้ธีมปกติ");
+}
+apply();
+function boot(){deco(cur());ui()}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+// เปิดแอปค้างข้ามวัน ให้เช็คธีมใหม่เมื่อกลับมาที่แอป
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&get("mcfest","auto")==="auto"){apply();mark()}});
+})();
+</script>
 <div id="sheet" class="sheet hide" role="dialog" aria-modal="true"><div class="sheetbox" id="sheetBox"></div></div>
 <div id="appbar" aria-hidden="true"><img id="abLogo" alt=""><div class="abt"><b>METER PEA</b><span id="abMode">ตรวจเทียบ</span></div><div id="abStat" class="abchip"></div></div>
 <main>
@@ -492,6 +620,7 @@ details.man summary{font-weight:800;color:var(--ac);padding:10px 0;cursor:pointe
 <li><b>🕘 ประวัติการสแกน</b> เก็บเวลาและผลของทุกครั้งที่สแกน ส่งออกไปกับไฟล์ Excel (แท็บ “ประวัติสแกน”)</li>
 <li><b>แตะรายการในแท็บ ❌ ขาด</b> เพื่อบันทึก ตรวจพบด้วยสายตา (ไม่ได้สแกน) หรือเหตุผลที่ไม่พบ เช่น สูญหาย / รื้อถอน / ผู้ใช้ไม่อยู่ ไปปรากฏในคอลัมน์ “หมายเหตุ / เหตุผล” ของไฟล์ Excel</li>
 <li><b>📊 แยกตาม</b> ดูความคืบหน้าแยกตามขนาด ยี่ห้อ หรือคอลัมน์อะไรก็ได้ในไฟล์ Excel (เช่น หมู่) แตะกลุ่มเพื่อกรองรายการ</li>
+<li><b>🎨 ธีมเทศกาล</b> ท้ายหน้า เลือกธีมเองได้ หรือตั้ง “อัตโนมัติ” ให้เปลี่ยนตามเทศกาล (ปีใหม่ ตรุษจีน วาเลนไทน์ สงกรานต์ วันแม่ ลอยกระทง ฮาโลวีน วันพ่อ คริสต์มาส ฯลฯ)</li>
 <li><b>💾 สำรอง / กู้คืนข้อมูล</b> ท้ายหน้า ใช้ย้ายข้อมูลไปเครื่องอื่นหรือกู้คืนหลังล้างข้อมูลเบราว์เซอร์ แอปเตือนเมื่อมีผลสแกนใหม่ที่ยังไม่ได้ส่งออก</li>
 </ul></details>
 <details class="man"><summary>📲 ทำไอคอนบนหน้าจอมือถือ</summary><ol>
@@ -511,6 +640,22 @@ details.man summary{font-weight:800;color:var(--ac);padding:10px 0;cursor:pointe
 <li>ถ้าล้างข้อมูลเบราว์เซอร์ ข้อมูลจะหาย ควร <b>ส่งออก Excel เก็บไว้</b> หลังสแกนเสร็จทุกครั้ง</li>
 <li>ทุกคนที่มีลิงก์เปิดใช้ได้ ไม่ต้องสมัครหรือล็อกอิน และข้อมูลของแต่ละคนแยกกันอยู่ในมือถือของตัวเอง</li>
 </ul></details>
+</div>
+
+<div class="card" id="cRoom">
+<h2>👥 ตรวจร่วมกัน 2 เครื่อง (ออนไลน์)</h2>
+<div id="rmOff">
+<div class="rmhint">เครื่องที่มีรายการ Excel กด <b>สร้างห้อง</b> จะได้รหัส 6 หลัก แล้วให้อีกเครื่องใส่รหัสกด <b>เข้าห้อง</b> ทั้งสองเครื่องจะเห็นผลสแกนเดียวกันทันที (สูงสุด 2 เครื่อง ต้องมีอินเทอร์เน็ต)</div>
+<button id="rmHost" style="width:100%">📡 สร้างห้อง (เครื่องหลัก)</button>
+<div class="rmjoin"><input type="text" id="rmCode" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="รหัสห้อง 6 หลัก"><button id="rmJoin">🔗 เข้าห้อง</button></div>
+</div>
+<div id="rmOn" class="hide">
+<div id="rmRole" class="rmrole"></div>
+<div class="rmcode">รหัสห้อง <b id="rmC">------</b></div>
+<div id="rmSt" class="rmst"></div>
+<div id="rmPeer" class="rmst"></div>
+<div class="row" style="margin-top:8px"><button id="rmCopy" class="sec">📋 คัดลอกรหัส</button><button id="rmKick" class="sec hide">🔄 ปลดเครื่องรอง</button><button id="rmLeave" class="sec">ออกจากห้อง</button></div>
+</div>
 </div>
 
 <div class="card" id="c1">
@@ -1289,6 +1434,275 @@ function markSaved(){lastSaved=nowStr();save();if(window.bkUpd)bkUpd()}
   const _render=render;
   render=function(){prepGrp();_render();drawGrp();renderLog();bkUpd()};
   render();
+})();
+/* ===== V5: ตรวจร่วมกัน 2 เครื่อง (ห้องออนไลน์ ผ่าน MQTT สาธารณะ เข้ารหัสด้วยรหัสห้อง) ===== */
+(function(){
+  let DEV={};try{DEV=JSON.parse(localStorage.getItem("pmdev")||"{}")||{}}catch(e){}
+  const BROKERS=DEV.brokers||["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
+  const LIBS=DEV.libs||["https://cdn.jsdelivr.net/npm/mqtt@5.17.0/dist/mqtt.min.js","https://unpkg.com/mqtt@5.17.0/dist/mqtt.min.js"];
+  const CH=48*1024,te=new TextEncoder(),td=new TextDecoder();
+  const rid=n=>{const a=new Uint8Array(n);crypto.getRandomValues(a);return [...a].map(x=>x.toString(16).padStart(2,"0")).join("")};
+  function fnv(s){let a=0x811c9dc5,b=0x01234567;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,16777619);b=Math.imul(b^c,2246822507)^(b>>>13)}return (a>>>0).toString(16).padStart(8,"0")+(b>>>0).toString(16).padStart(8,"0")}
+  const myId=(()=>{try{let x=localStorage.getItem("pmid");if(!x){x=rid(6);localStorage.setItem("pmid",x)}return x}catch(e){return rid(6)}})();
+  let R=null;try{R=JSON.parse(localStorage.getItem("pmroom")||"null")}catch(e){}
+  const keep=()=>{try{R?localStorage.setItem("pmroom",JSON.stringify(R)):localStorage.removeItem("pmroom")}catch(e){}};
+  let cli=null,T="",KEY=null,bi=0,everUp=false,hb=null,pushT=null,diffT=null,lastS="",lastB="",nChunk={b:0,s:0},busy=false;
+  let mergedN=0,G={base:null,s:null,ok:false,host:null,seen:false},base0=null,guestSeen=0,upAt="";
+
+  /* ---- encode: [flags][iv?][data]  flags 1=gzip 2=aes-gcm ---- */
+  async function pipe(b,cs){return new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(cs)).arrayBuffer())}
+  async function enc(o){
+    let b=te.encode(JSON.stringify(o)),f=0;
+    if(window.CompressionStream&&b.length>512){try{b=await pipe(b,new CompressionStream("gzip"));f|=1}catch(e){}}
+    if(KEY){const iv=crypto.getRandomValues(new Uint8Array(12));const c=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},KEY,b));const o2=new Uint8Array(13+c.length);o2[0]=f|2;o2.set(iv,1);o2.set(c,13);return o2}
+    const o2=new Uint8Array(1+b.length);o2[0]=f;o2.set(b,1);return o2;
+  }
+  async function dec(u){
+    u=new Uint8Array(u);const f=u[0];let b;
+    if(f&2){if(!KEY)throw new Error("nokey");b=new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:u.slice(1,13)},KEY,u.slice(13)))}else b=u.slice(1);
+    if(f&1)b=await pipe(b,new DecompressionStream("gzip"));
+    return JSON.parse(td.decode(b));
+  }
+  async function deriveKey(code){
+    T="peamc1/"+fnv("pea-meter-room:"+code);
+    KEY=null;
+    try{if(window.crypto&&crypto.subtle){const k=await crypto.subtle.importKey("raw",te.encode(code),"PBKDF2",false,["deriveKey"]);KEY=await crypto.subtle.deriveKey({name:"PBKDF2",salt:te.encode("pea-meter-sync-v1"),iterations:60000,hash:"SHA-256"},k,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}}catch(e){KEY=null}
+  }
+  function loadLib(){
+    if(window.mqtt)return Promise.resolve();
+    return new Promise((res,rej)=>{let i=0;const next=()=>{if(i>=LIBS.length)return rej(new Error("lib"));const s=document.createElement("script");s.src=LIBS[i++];s.onload=()=>window.mqtt?res():next();s.onerror=()=>{s.remove();next()};document.head.appendChild(s)};next()});
+  }
+  const pub=(t,p,retain)=>new Promise(r=>{if(!cli||!cli.connected)return r(false);cli.publish(t,p,{qos:1,retain:!!retain},e=>r(!e))});
+
+  /* ---- big payloads: split into retained chunks ---- */
+  async function pubBig(kind,o){
+    const p=await enc(o),id=rid(4),n=Math.max(1,Math.ceil(p.length/CH));
+    for(let i=0;i<n;i++){const d=p.subarray(i*CH,(i+1)*CH),m=new Uint8Array(13+d.length);m[0]=1;m.set(te.encode(id),1);m[9]=i>>8;m[10]=i&255;m[11]=n>>8;m[12]=n&255;m.set(d,13);await pub(T+"/"+kind+"/"+i,m,true)}
+    for(let i=n;i<Math.max(n,nChunk[kind]||0);i++)await pub(T+"/"+kind+"/"+i,new Uint8Array(0),true);
+    nChunk[kind]=n;
+  }
+  const bucket={};
+  async function gotChunk(kind,u){
+    if(!u||u.length<13||u[0]!==1)return;
+    const id=td.decode(u.subarray(1,9)),i=(u[9]<<8)|u[10],n=(u[11]<<8)|u[12];
+    const k=kind+id,bk=bucket[k]||(bucket[k]={n,parts:[],got:0,at:Date.now()});
+    if(!bk.parts[i]){bk.parts[i]=u.slice(13);bk.got++}
+    if(bk.got<bk.n)return;
+    delete bucket[k];Object.keys(bucket).forEach(x=>{if(Date.now()-bucket[x].at>120000)delete bucket[x]});
+    const all=new Uint8Array(bk.parts.reduce((a,p)=>a+p.length,0));let o=0;bk.parts.forEach(p=>{all.set(p,o);o+=p.length});
+    try{const v=await dec(all);onBig(kind,v)}catch(e){status("bad")}
+  }
+
+  /* ---- state diff / ops (เครื่องรองส่งเฉพาะสิ่งที่เปลี่ยน) ---- */
+  const lk=e=>e.t+"|"+e.v+"|"+e.r;
+  function snap(){const rs={};Object.keys(reasons).forEach(k=>rs[k]=JSON.stringify(reasons[k]));const l=new Map();scanLog.forEach(e=>l.set(lk(e),!!e.u));return {f:new Set(found),x:new Set(extra),rs,l}}
+  function diff(b){
+    const fc=new Set(found),xc=new Set(extra);
+    const op={add:found.filter(s=>!b.f.has(s)).map(s=>[s,foundT[s]||""]),rem:[...b.f].filter(s=>!fc.has(s)),xadd:extra.filter(s=>!b.x.has(s)),xrem:[...b.x].filter(s=>!xc.has(s)),rs:{},log:[],lu:[]};
+    new Set([...Object.keys(reasons),...Object.keys(b.rs)]).forEach(k=>{const c=reasons[k]?JSON.stringify(reasons[k]):undefined;if(c!==b.rs[k])op.rs[k]=reasons[k]||null});
+    scanLog.forEach(e=>{const k=lk(e);if(!b.l.has(k))op.log.push(e);else if(e.u&&!b.l.get(k))op.lu.push(k)});
+    const empty=!op.add.length&&!op.rem.length&&!op.xadd.length&&!op.xrem.length&&!Object.keys(op.rs).length&&!op.log.length&&!op.lu.length;
+    return empty?null:op;
+  }
+  function applyOp(op){
+    (op.add||[]).forEach(([s,t])=>{if(!found.includes(s)){found.push(s);foundT[s]=t||nowStr()}});
+    (op.rem||[]).forEach(s=>{found=found.filter(x=>x!==s);delete foundT[s]});
+    (op.xadd||[]).forEach(s=>{if(!extra.includes(s))extra.push(s)});
+    (op.xrem||[]).forEach(s=>{extra=extra.filter(x=>x!==s)});
+    Object.keys(op.rs||{}).forEach(k=>{if(op.rs[k])reasons[k]=op.rs[k];else delete reasons[k]});
+    const have=new Map();scanLog.forEach(e=>have.set(lk(e),e));
+    (op.log||[]).forEach(e=>{if(!have.has(lk(e))){const c=Object.assign({},e);scanLog.push(c);have.set(lk(c),c)}});
+    (op.lu||[]).forEach(k=>{const e=have.get(k);if(e)e.u=1});
+    while(scanLog.length>2000)scanLog.shift();
+  }
+
+  /* ---- hook into save(): ทุกครั้งที่ข้อมูลเปลี่ยน ---- */
+  const _save=save;
+  save=function(){_save();if(!R)return;
+    if(R.role==="host"){clearTimeout(pushT);pushT=setTimeout(hostPush,250)}
+    else if(base0){clearTimeout(diffT);diffT=setTimeout(guestDiff,150)}
+  };
+  function guestDiff(){clearTimeout(diffT);if(!R||R.role!=="guest"||!base0)return;const op=diff(base0);if(!op)return;op.id=rid(6);R.pend=(R.pend||[]);R.pend.push(op);keep();base0=snap();sendPend()}
+  async function sendPend(){if(!R||R.role!=="guest"||!G.ok||!cli||!cli.connected)return;for(const op of (R.pend||[]).slice())await pub(T+"/g",await enc({t:"op",id:myId,op}))}
+
+  /* ---- host ---- */
+  async function hostPush(force){
+    clearTimeout(pushT);if(!R||R.role!=="host"||!cli||!cli.connected)return;
+    if(busy){pushT=setTimeout(hostPush,300);return}busy=true;
+    try{
+      const bj=JSON.stringify([rows,heads,srcName]),bh=fnv(bj)+"."+bj.length;
+      if(force||bh!==lastB){await pubBig("b",{bh,rows,heads,srcName});lastB=bh}
+      const s={found,foundT,extra,reasons,log:scanLog.slice(-600),done:R.done||[],bh};
+      const sj=JSON.stringify(s);
+      if(force||sj!==lastS){R.rev=(R.rev||0)+1;keep();s.rev=R.rev;await pubBig("s",s);lastS=sj}
+    }finally{busy=false}
+  }
+  async function presence(extra){return pub(T+"/h",await enc(Object.assign({on:1,g:R.guest||null,at:Date.now()},extra||{})),true)}
+  async function hostMsg(m){
+    if(!m||!m.id)return;
+    if(m.t==="hi"){
+      if(R.guest&&R.guest!==m.id&&Date.now()-guestSeen<45000){return}
+      const fresh=R.guest!==m.id;R.guest=m.id;guestSeen=Date.now();keep();
+      if(fresh){await presence();await hostPush(true);msg("📲 เครื่องรองเข้าห้องแล้ว","m-ok")}
+      paint();
+    }else if(m.t==="bye"){
+      if(R.guest===m.id){R.guest=null;guestSeen=0;keep();await presence();paint()}
+    }else if(m.t==="op"&&m.op&&m.op.id){
+      if(R.guest!==m.id)return;guestSeen=Date.now();
+      R.done=R.done||[];
+      if(!R.done.includes(m.op.id)){applyOp(m.op);R.done.push(m.op.id);while(R.done.length>300)R.done.shift();keep();save();render();upAt=nowStr().slice(11);paint()}
+      else{clearTimeout(pushT);pushT=setTimeout(()=>hostPush(true),250)}
+    }
+  }
+
+  /* ---- guest ---- */
+  function onBig(kind,v){
+    if(!R||R.role!=="guest")return;
+    if(kind==="b"){G.base=v}
+    else if(kind==="s"){if(G.s&&v.rev&&G.s.rev&&v.rev<G.s.rev&&v.bh===G.s.bh)return;G.s=v}
+    guestApply();
+  }
+  function guestApply(){
+    if(!G.ok||!G.base||!G.s||G.s.bh!==G.base.bh)return;
+    if(base0)guestDiff();
+    const c=JSON.parse(JSON.stringify({b:G.base,s:G.s}));
+    rows=c.b.rows||[];heads=c.b.heads||[];srcName=c.b.srcName||"";
+    found=c.s.found||[];foundT=c.s.foundT||{};extra=c.s.extra||[];reasons=c.s.reasons||{};scanLog=c.s.log||[];
+    const done=new Set(c.s.done||[]);R.pend=(R.pend||[]).filter(op=>!done.has(op.id));keep();
+    if(R.merge){const m=R.merge,has=new Set(rows.map(r=>r.sn));R.merge=null;
+      const op={id:rid(6),add:m.found.filter(x=>has.has(x)).map(x=>[x,m.foundT[x]||""]),xadd:m.extra,rs:{},log:m.log.filter(e=>e.r!=="found"||has.has(e.v)),lu:[]};
+      Object.keys(m.reasons).forEach(k=>{if(has.has(k))op.rs[k]=m.reasons[k]});
+      if(op.add.length||op.xadd.length||Object.keys(op.rs).length){R.pend.push(op);mergedN=op.add.length;setTimeout(()=>msg("รวมผลสแกนเดิมของเครื่องนี้เข้าห้องแล้ว "+mergedN+" เครื่อง","m-ok"),300)}
+      keep();setTimeout(sendPend,50)}
+    R.pend.forEach(applyOp);
+    if(grpFilter&&!rows.length)grpFilter=null;
+    base0=snap();_save();
+    $("info").textContent="รายการจากเครื่องหลัก "+rows.length+" เครื่อง"+(srcName?" ("+srcName+")":"");
+    upAt=nowStr().slice(11);render();paint();
+  }
+  function guestPresence(p){
+    G.seen=true;G.host=p;
+    if(p.closed){const c=R.code;leave(true);msg("เครื่องหลักปิดห้อง "+c+" แล้ว ข้อมูลล่าสุดยังอยู่ในเครื่องนี้","m-warn");return}
+    if(p.on&&p.g&&p.g!==myId){
+      if(!G.ok){leave(true);msg("ห้องนี้มีครบ 2 เครื่องแล้ว เข้าไม่ได้","m-bad");return}
+      G.ok=false;R.ok=0;keep();leave(true);msg("มีเครื่องอื่นเข้าห้องแทนเครื่องนี้แล้ว","m-warn");return;
+    }
+    const wasOn=G.host0;G.host0=!!p.on;
+    if(p.on&&p.g===myId){const first=!G.ok;G.ok=true;R.ok=1;keep();if(first)guestApply();if(first||!wasOn)sendPend()}
+    if(!p.on&&(p.g===myId||R.ok)&&!G.ok){G.ok=true;guestApply()}
+    if(p.on&&!p.g){sayHi()}
+    paint();
+  }
+  async function sayHi(){if(R&&R.role==="guest"&&cli&&cli.connected)await pub(T+"/g",await enc({t:"hi",id:myId}))}
+
+  /* ---- connection ---- */
+  async function connect(){
+    if(!R)return;
+    status("wait");
+    try{await loadLib()}catch(e){status("nolib");return}
+    await deriveKey(R.code);
+    const willPayload=R.role==="host"?await enc({on:0,g:R.guest||null,at:Date.now()}):await enc({t:"bye",id:myId});
+    const url=BROKERS[bi%BROKERS.length];everUp=false;
+    const c=mqtt.connect(url,{clientId:"pm"+(R.role==="host"?"h":"g")+myId+rid(2),clean:true,keepalive:20,reconnectPeriod:3000,connectTimeout:10000,
+      will:R.role==="host"?{topic:T+"/h",payload:willPayload,qos:1,retain:true}:{topic:T+"/g",payload:willPayload,qos:1,retain:false}});
+    cli=c;
+    const failT=setTimeout(()=>{if(cli===c&&!everUp&&BROKERS.length>1){try{c.end(true)}catch(e){}bi++;connect()}},12000);
+    c.on("connect",async()=>{
+      if(cli!==c)return;everUp=true;clearTimeout(failT);status("up");
+      if(R.role==="host"){
+        if(R.guest)guestSeen=Date.now();
+        c.subscribe(T+"/g",{qos:1});
+        await presence();await hostPush(true);
+      }else{
+        G.seen=false;
+        c.subscribe([T+"/h",T+"/b/+",T+"/s/+"],{qos:1});
+        await sayHi();
+        clearInterval(hb);hb=setInterval(()=>{sayHi();sendPend()},15000);
+        setTimeout(()=>{if(cli===c&&R&&!G.seen)status("nohost")},7000);
+      }
+      paint();
+    });
+    c.on("message",async(t,p)=>{
+      if(cli!==c||!R)return;
+      const sub=t.slice(T.length+1);
+      if(R.role==="host"){if(sub==="g"){try{await hostMsg(await dec(p))}catch(e){}}return}
+      if(sub==="h"){if(!p||!p.length)return;try{guestPresence(await dec(p))}catch(e){status("bad")}return}
+      const m=sub.match(/^([bs])\/\d+$/);if(m&&p&&p.length)gotChunk(m[1],new Uint8Array(p));
+    });
+    c.on("offline",()=>{if(cli===c)status("down")});
+    c.on("reconnect",()=>{if(cli===c)status("wait")});
+  }
+  async function leave(silent){
+    const c=cli;cli=null;clearInterval(hb);
+    if(c){
+      try{
+        if(R&&R.role==="host"&&c.connected){
+          cli=c;await pub(T+"/h",await enc({on:0,closed:1,at:Date.now()}),true);
+          for(const k of ["b","s"])for(let i=0;i<(nChunk[k]||1);i++)await pub(T+"/"+k+"/"+i,new Uint8Array(0),true);
+          cli=null;
+        }else if(R&&R.role==="guest"&&c.connected){cli=c;await pub(T+"/g",await enc({t:"bye",id:myId}));cli=null}
+      }catch(e){}
+      try{c.end(false)}catch(e){}
+    }
+    R=null;keep();G={base:null,s:null,ok:false,host:null,seen:false};base0=null;lastS="";lastB="";nChunk={b:0,s:0};
+    document.body.classList.remove("rm-guest");
+    status("");paint();
+    if(!silent)msg("ออกจากห้องแล้ว ใช้งานแบบออฟไลน์ในเครื่องนี้ต่อได้","m-warn");
+  }
+
+  /* ---- UI ---- */
+  let st="";
+  function status(s){st=s;paint()}
+  function paint(){
+    const on=!!R;$("rmOff").classList.toggle("hide",on);$("rmOn").classList.toggle("hide",!on);
+    if(!on)return;
+    document.body.classList.toggle("rm-guest",R.role==="guest");
+    $("rmC").textContent=R.code;
+    $("rmRole").textContent=R.role==="host"?"📡 เครื่องนี้เป็นเครื่องหลัก":"📲 เครื่องนี้เป็นเครื่องรอง";
+    const S={wait:["🟡","กำลังเชื่อมต่อ…"],up:["🟢","ออนไลน์"],down:["🔴","ไม่มีอินเทอร์เน็ต กำลังลองใหม่ (สแกนต่อได้ ข้อมูลจะส่งเมื่อกลับมาออนไลน์)"],nolib:["🔴","โหลดระบบออนไลน์ไม่ได้ ตรวจอินเทอร์เน็ตแล้วกดเข้าห้องใหม่"],bad:["🔴","ถอดรหัสข้อมูลไม่ได้ ตรวจรหัสห้องให้ตรงกัน"],nohost:["🟡","ยังไม่พบเครื่องหลัก ตรวจรหัสห้อง หรือให้เครื่องหลักเปิดแอปไว้"]}[st]||["⚪",""];
+    $("rmSt").textContent=S[0]+" "+S[1];
+    let p="";
+    if(R.role==="host"){p=R.guest?"👥 เครื่องรองเชื่อมต่ออยู่ (2/2 เครื่อง)":"⏳ รอเครื่องรองใส่รหัส "+R.code+" (1/2 เครื่อง)"}
+    else{
+      if(G.ok&&G.host&&G.host.on)p="👥 เชื่อมกับเครื่องหลักแล้ว (2/2 เครื่อง)";
+      else if(G.ok&&G.host&&!G.host.on)p="💤 เครื่องหลักออฟไลน์อยู่ ผลสแกนจะส่งให้เมื่อเครื่องหลักกลับมา";
+      else if(G.seen)p="⏳ กำลังขอเข้าห้อง…";
+      if(R.pend&&R.pend.length&&st!=="up")p+=" · รอส่ง "+R.pend.length+" รายการ";
+    }
+    if(upAt)p+=(p?" · ":"")+"อัปเดตล่าสุด "+upAt;
+    $("rmPeer").textContent=p;
+    $("rmKick").classList.toggle("hide",!(R.role==="host"&&R.guest));
+    $("rmLeave").textContent=R.role==="host"?"⛔ ปิดห้อง":"🚪 ออกจากห้อง";
+  }
+  $("rmHost").onclick=()=>{
+    R={role:"host",code:String(100000+Math.floor(Math.random()*900000)),rev:0,guest:null,done:[]};keep();upAt="";
+    connect();paint();msg("สร้างห้องแล้ว ให้อีกเครื่องใส่รหัส "+R.code,"m-ok");
+  };
+  $("rmJoin").onclick=()=>{
+    const code=($("rmCode").value||"").replace(/\D/g,"");
+    if(code.length!==6){msg("ใส่รหัสห้องให้ครบ 6 หลัก","m-warn");$("rmCode").focus();return}
+    if(rows.length||found.length){if(!confirm("เข้าห้อง "+code+"\nจะใช้รายการ Excel ของเครื่องหลัก\nผลสแกนที่เครื่องนี้ทำไว้แล้วจะถูกรวมเข้าห้องด้วย (ไม่หาย) ต้องการเข้าห้องไหม?"))return}
+    try{localStorage.setItem("pmprev",localStorage.getItem("mc")||"")}catch(e){}
+    let prev=null;try{const d=JSON.parse(localStorage.getItem("mc")||"null");if(d&&((d.found||[]).length||(d.extra||[]).length||Object.keys(d.reasons||{}).length))prev={found:d.found||[],foundT:d.foundT||{},extra:d.extra||[],reasons:d.reasons||{},log:(d.log||[]).slice(-600)}}catch(e){}
+    R={role:"guest",code,pend:[],ok:0,merge:prev};keep();upAt="";G={base:null,s:null,ok:false,host:null,seen:false};
+    $("rmCode").value="";$("rmCode").blur();connect();paint();
+  };
+  $("rmCode").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("rmJoin").onclick()}});
+  $("rmLeave").onclick=()=>{
+    if(!confirm(R&&R.role==="host"?"ปิดห้อง "+R.code+" ?\nเครื่องรองจะหลุดออกจากห้อง ข้อมูลในเครื่องนี้ยังอยู่ครบ":"ออกจากห้อง?\nข้อมูลล่าสุดจากห้องจะยังอยู่ในเครื่องนี้"))return;
+    leave();
+  };
+  $("rmKick").onclick=async()=>{if(!R||R.role!=="host")return;R.guest=null;guestSeen=0;keep();await presence();paint();msg("ปลดเครื่องรองแล้ว เครื่องอื่นเข้าแทนได้","m-warn")};
+  $("rmCopy").onclick=async()=>{if(R&&await copyText(R.code))msg("คัดลอกรหัสห้อง "+R.code+" แล้ว","m-ok")};
+  // เครื่องรอง: ห้ามเปลี่ยนรายการ Excel (รายการมาจากเครื่องหลัก)
+  document.addEventListener("change",e=>{if(R&&R.role==="guest"&&e.target&&e.target.id==="file"){e.stopPropagation();e.target.value="";msg("เครื่องรองใช้รายการจากเครื่องหลัก เปลี่ยนไฟล์ได้ที่เครื่องหลัก","m-warn")}},true);
+  document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#wipe,#reset,#apply");if(b&&R&&R.role==="guest"){e.stopPropagation();e.preventDefault();msg("เครื่องรองล้างข้อมูลไม่ได้ ทำได้ที่เครื่องหลัก","m-warn")}},true);
+  const _setMode=setMode;setMode=function(m){_setMode(m);$("cRoom").classList.toggle("hide",m!=="check")};
+  setMode(mode);
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&cli&&!cli.connected){try{cli.reconnect()}catch(e){}}});
+  window.addEventListener("pagehide",()=>{if(R&&R.role==="guest")guestDiff()});
+  paint();
+  if(R)connect();
 })();
 </script>
 <script>if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){window.addEventListener("load",()=>{navigator.serviceWorker.register("./sw.js").catch(()=>{})})}</script>
