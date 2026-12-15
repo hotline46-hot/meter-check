@@ -598,6 +598,7 @@ input[type=file],textarea,select{box-sizing:border-box;max-width:100%}
 .cmpd{background:#ffd24d;color:#3b0f63;border-radius:4px;padding:0 1px;box-shadow:0 0 0 1px #e0a800}
 .cmpgap{display:inline-block;width:.5em;border-bottom:3px solid #ff5c7a;margin:0 1px}
 .cmptag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(224,138,0,.15);color:var(--warn);font-family:system-ui,sans-serif;letter-spacing:0}
+.cmpexp{margin:12px 0 6px;padding:12px;border-radius:18px;border:2px solid var(--ac);background:rgba(127,127,127,.05);display:grid;gap:8px}.cmpexp .row{margin:0}.cmpexph{font-weight:800;font-size:16px}#cmpExp{width:100%}.cmpexpn{font-size:12.5px;color:var(--mu);line-height:1.45}
 .cmpmore{text-align:center;color:var(--mu);font-size:13px;padding:8px}
 .cmpempty{text-align:center;color:var(--mu);padding:18px 8px}
 @media (min-width:700px){.cmpgrid{grid-template-columns:1fr 1fr}.cmpstats{grid-template-columns:repeat(4,1fr)}}
@@ -1065,6 +1066,12 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&get("mcfe
 <div class="stat"><b id="cmpNa" style="color:var(--bad)">0</b>มีแค่ A</div>
 <div class="stat"><b id="cmpNb" style="color:var(--bad)">0</b>มีแค่ B</div>
 </div>
+<div class="cmpexp">
+<div class="cmpexph">📄 รายงานผลเทียบ</div>
+<button id="cmpExp" class="big">📤 ส่งออกผลเทียบ (Excel)</button>
+<div class="row"><button id="cmpShare" class="sec hide">📲 แชร์ไฟล์ผล (LINE ฯลฯ)</button><button id="cmpCopy" class="sec">📋 คัดลอกสรุป</button></div>
+<div class="cmpexpn">ในไฟล์มีแท็บ สรุป (พร้อม %) · ผลเทียบทั้งหมด (ทุกเลขพร้อมผล กรองได้) · ตรงกัน · ใกล้เคียง · มีแค่ A · มีแค่ B</div>
+</div>
 <div class="tabs" id="cmpTabs">
 <button data-c="same" class="on">✅ ตรงกัน <span class="cn" id="cmpTs">0</span></button>
 <button data-c="near">🔸 ใกล้เคียง <span class="cn" id="cmpTn">0</span></button>
@@ -1073,7 +1080,6 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&get("mcfe
 </div>
 <input type="text" inputmode="search" id="cmpQ" placeholder="🔎 ค้นหาเลขในรายการนี้" autocomplete="off">
 <div id="cmpList" class="list" data-tab="same"></div>
-<div class="row" style="margin-top:10px"><button id="cmpExp">📤 ส่งออก Excel</button><button id="cmpCopy" class="sec">📋 คัดลอกสรุป</button></div>
 <div class="row" style="margin-top:8px"><button id="cmpSwap" class="sec">🔁 สลับ A ↔ B</button><button id="cmpClr" class="sec">🗑️ ล้างทั้งสองไฟล์</button></div>
 </div>
 </div>
@@ -1092,6 +1098,44 @@ let rows=[],found=[],extra=[],tab="miss",sheet=[],qr=null,lastCode="",lastTime=0
 let heads=[],srcName="";
 let scanLog=[],reasons={},grpFilter=null,lastSaved="",grpSel="",grpGet=null,grpOpts=[];
 const norm=s=>String(s==null?"":s).replace(/\s+/g,"").trim();
+/* แป้นภาษาไทย (เกษมณี) -> ตัวอักษรอังกฤษบนปุ่มเดียวกัน ใช้แก้เลขมิเตอร์ที่พิมพ์/ยิงตอนเครื่องยังเป็นภาษาไทย */
+const KB_CODES=["Backquote","Digit1","Digit2","Digit3","Digit4","Digit5","Digit6","Digit7","Digit8","Digit9","Digit0","Minus","Equal","KeyQ","KeyW","KeyE","KeyR","KeyT","KeyY","KeyU","KeyI","KeyO","KeyP","BracketLeft","BracketRight","Backslash","KeyA","KeyS","KeyD","KeyF","KeyG","KeyH","KeyJ","KeyK","KeyL","Semicolon","Quote","KeyZ","KeyX","KeyC","KeyV","KeyB","KeyN","KeyM","Comma","Period","Slash"];
+const KB_EN=[..."`1234567890-=qwertyuiop[]\\asdfghjkl;'zxcvbnm,./"],KB_ENS=[...'~!@#$%^&*()_+QWERTYUIOP{}|ASDFGHJKL:"ZXCVBNM<>?'];
+const KB_TH=[..."_ๅ/-ภถุึคตจขชๆไำพะัีรนยบลฃฟหกดเ้่าสวงผปแอิืทมใฝ"],KB_THS=[...'%+๑๒๓๔ู฿๕๖๗๘๙๐"ฎฑธํ๊ณฯญฐ,ฅฤฆฏโฌ็๋ษศซ.()ฉฮฺ์?ฒฬฦ'];
+const TH2EN=(()=>{const m={};KB_TH.forEach((c,i)=>{m[c]=KB_EN[i]});KB_THS.forEach((c,i)=>{m[c]=KB_ENS[i]});
+  [..."๐๑๒๓๔๕๖๗๘๙"].forEach((c,i)=>{m[c]=String(i)});/* เลขไทย = ตัวเลข */
+  ["%","+",",",".","_"].forEach(c=>delete m[c]);return m})();
+const hasTh=s=>/[฀-๿]/.test(s);
+/* แปลงเฉพาะข้อความที่มีอักษรไทย หรือที่เป็นแค่ / - (เลข 2 3 ตอนแป้นไทย) */
+const thFix=s=>{s=String(s==null?"":s);return (hasTh(s)||/^[\/\-\s]+$/.test(s))?[...s].map(c=>TH2EN[c]!=null?TH2EN[c]:c).join(""):s};
+/* แปลงปุ่มที่กดจริง (e.code) เป็นตัวอังกฤษ เมื่อแป้นเป็นภาษาไทย */
+function keyEn(e){
+  if(!e||!e.key||e.key.length!==1||e.isComposing)return null;
+  const i=KB_CODES.indexOf(e.code);if(i<0)return null;
+  if(e.key===KB_TH[i]||e.key===KB_THS[i]||hasTh(e.key)){
+    const sh=e.shiftKey,cap=e.getModifierState&&e.getModifierState("CapsLock");let c=sh?KB_ENS[i]:KB_EN[i];
+    if(/[a-z]/i.test(c)&&cap)c=sh?c.toLowerCase():c.toUpperCase();
+    return c===e.key?null:c;
+  }
+  return null;
+}
+/* ช่องกรอกเลข: กดแป้นไทยก็ได้ตัวอังกฤษ / วางข้อความไทยก็แปลงให้ */
+function enField(el,numOnly){
+  if(!el)return;
+  try{el.setAttribute("lang","en");el.setAttribute("autocorrect","off");el.spellcheck=false}catch(e){}
+  el.addEventListener("keydown",e=>{
+    if(e.ctrlKey||e.metaKey||e.altKey)return;
+    const c=keyEn(e);if(c==null)return;
+    e.preventDefault();
+    const a=el.selectionStart,b=el.selectionEnd;
+    if(a==null){el.value+=c}else{el.setRangeText(c,a,b,"end")}
+    el.dispatchEvent(new Event("input",{bubbles:true}));
+  });
+  el.addEventListener("input",()=>{
+    const v=el.value,f=numOnly?thFix(v).replace(/[^\d]/g,""):thFix(v);
+    if(f!==v){const p=el.selectionStart,d=v.length-f.length;el.value=f;try{if(p!=null)el.setSelectionRange(Math.max(0,p-d),Math.max(0,p-d))}catch(e){}el.dispatchEvent(new Event("input",{bubbles:true}))}
+  });
+}
 
 let foundT={};
 function nowStr(){const d=new Date(),p=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds())}
@@ -1195,7 +1239,7 @@ $("apply").onclick=()=>{
   const width=Math.max(hr.length,...sheet.slice(0,30).map(r=>r.length));
   heads=Array.from({length:width},(_,i)=>hasHead?(String(hr[i]==null?"":hr[i]).replace(/\s+/g," ").trim()||("คอลัมน์ "+(i+1))):("คอลัมน์ "+(i+1)));
   body.forEach(r=>{
-    const sn=norm(r[a]);
+    const sn=norm(thFix(r[a]));
     if(!sn){blank++;return}
     const k=sn.toUpperCase();
     if(seen[k]){dup.push(sn);return}
@@ -1220,7 +1264,7 @@ function showRaw(raw,fmt){
 function handle(raw,fmt){
   if($("test").checked){showRaw(raw,fmt);return}
   if(mode==="new"){addNew(raw);return}
-  const code=norm(raw);if(!code||!rows.length){if(!rows.length)msg("ยังไม่ได้โหลดรายการ Excel","m-warn");return}
+  const code=norm(thFix(raw));if(!code||!rows.length){if(!rows.length)msg("ยังไม่ได้โหลดรายการ Excel","m-warn");return}
   let r=rows.find(x=>x.sn.toUpperCase()===code.toUpperCase())||rows.find(x=>x.sn.length>=6&&code.toUpperCase().includes(x.sn.toUpperCase()));
   if(r){
     if(found.includes(r.sn)){msg("สแกนไปแล้ว: "+r.sn,"m-warn")}
@@ -1267,6 +1311,7 @@ $("photo").onchange=async e=>{
   catch(err){msg("อ่านบาร์โค้ดจากรูปไม่ได้ ลองถ่ายใกล้ขึ้นหรือพิมพ์เลขแทน","m-bad")}
   e.target.value="";
 };
+enField($("manual"));enField($("nTarget"),true);enField($("rmCode"),true);enField($("cmpQ"));
 $("add").onclick=()=>{handle($("manual").value);$("manual").value="";$("manual").focus()};
 $("manual").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("add").onclick()}});
 ["nBr","nMd","nTarget"].forEach(id=>$(id).addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();e.target.blur()}}));
@@ -1280,11 +1325,11 @@ document.addEventListener("keydown",e=>{
   if(tg==="INPUT"||tg==="TEXTAREA"||tg==="SELECT"||mode==="merge"||mode==="compare")return;
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.key==="Enter"){
-    if(sbuf.length>=4){e.preventDefault();const v=sbuf;sbuf="";handle(v)}else sbuf="";
+    if(sbuf.length>=4){e.preventDefault();const v=thFix(sbuf);sbuf="";handle(v)}else sbuf="";
     return;
   }
   if(e.key&&e.key.length===1){
-    sbuf+=e.key;clearTimeout(stimer);stimer=setTimeout(()=>{sbuf=""},800);
+    sbuf+=keyEn(e)||e.key;clearTimeout(stimer);stimer=setTimeout(()=>{sbuf=""},800);
     if(e.key===" ")e.preventDefault();
   }
 });
@@ -1301,7 +1346,7 @@ function setMode(m){
 }
 document.querySelectorAll("#modes button").forEach(b=>b.onclick=()=>setMode(b.dataset.m));
 function addNew(raw){
-  const s=norm(raw).replace(/^\][A-Za-z]\d/,"").replace(/^PEA/i,"").toUpperCase();
+  const s=norm(thFix(raw)).replace(/^\][A-Za-z]\d/,"").replace(/^PEA/i,"").toUpperCase();
   if(!s)return;
   if(/^https?:/i.test(s)){msg("นี่คือคิวอาร์ลิงก์ ไม่ใช่เลขมิเตอร์ ให้สแกนบาร์โค้ดแทน","m-bad");return}
   if(newList.some(x=>x.sn===s)){msg("สแกนซ้ำ: "+s,"m-warn");return}
@@ -1321,7 +1366,7 @@ $("manBtn").onclick=()=>{const h=$("man").classList.toggle("hide");$("manBtn").t
 $("nList").onclick=e=>{const b=e.target.closest(".del");if(!b)return;newList.splice(+b.dataset.i,1);saveNew();renderNew()};
 $("nUndo").onclick=()=>{if(newList.length){const x=newList.pop();saveNew();renderNew();msg("ลบแล้ว: "+x.sn,"m-warn")}};
 let mRows=[];
-const cleanSn=s=>norm(s).replace(/^\][A-Za-z]\d/,'').replace(/^PEA/i,'').toUpperCase();
+const cleanSn=s=>norm(thFix(s)).replace(/^\][A-Za-z]\d/,'').replace(/^PEA/i,'').toUpperCase();
 const pickCol=(head,re)=>head.findIndex(h=>re.test(String(h).toLowerCase()));
 $('mFiles').onchange=async e=>{
   const fs=[...e.target.files];if(!fs.length)return;
@@ -1614,7 +1659,7 @@ function markSaved(){lastSaved=nowStr();save();if(window.bkUpd)bkUpd()}
   const _handle=handle;
   handle=function(raw,fmt){
     if($("test").checked||mode!=="check"){return _handle(raw,fmt)}
-    const f0=found.length,e0=extra.length,code=norm(raw);
+    const f0=found.length,e0=extra.length,code=norm(thFix(raw));
     _handle(raw,fmt);
     let res=null,val=code;
     if(found.length>f0){res="found";val=found[found.length-1];if(reasons[val]&&!reasons[val].eye)delete reasons[val]}
@@ -2014,7 +2059,7 @@ function markSaved(){lastSaved=nowStr();save();if(window.bkUpd)bkUpd()}
     $("cRoom").open=true;connect();paint();msg("สร้างห้องแล้ว ให้อีกเครื่องใส่รหัส "+R.code,"m-ok");
   };
   $("rmJoin").onclick=()=>{
-    const code=($("rmCode").value||"").replace(/\D/g,"");
+    const code=thFix($("rmCode").value||"").replace(/\D/g,"");
     if(code.length!==6){msg("ใส่รหัสห้องให้ครบ 6 หลัก","m-warn");$("rmCode").focus();return}
     if(rows.length||found.length){if(!confirm("เข้าห้อง "+code+"\nจะใช้รายการ Excel ของเครื่องหลัก\nผลสแกนที่เครื่องนี้ทำไว้แล้วจะถูกรวมเข้าห้องด้วย (ไม่หาย) ต้องการเข้าห้องไหม?"))return}
     try{localStorage.setItem("pmprev",localStorage.getItem("mc")||"")}catch(e){}
@@ -2211,18 +2256,40 @@ function markSaved(){lastSaved=nowStr();save();if(window.bkUpd)bkUpd()}
   $("cmpCopy").onclick=async()=>{if(!R)return;let t=summary().join("\n");
     if(R.near.length)t+="\n\nเลขใกล้เคียง:\n"+R.near.slice(0,50).map(x=>"A "+x.a.sn+" ↔ B "+x.b.sn+" ("+x.k+")").join("\n");
     if(await copyText(t))msg("คัดลอกสรุปแล้ว","m-ok");else showBox(t)};
+  const pct=(n,t)=>t?Math.round(n/t*1000)/10+"%":"-";
+  function makeReport(){
+    const wb=XLSX.utils.book_new(),add=(aoa,name,cols,filt)=>{const ws=XLSX.utils.aoa_to_sheet(aoa);if(cols)ws["!cols"]=cols.map(w=>({wch:w}));if(filt&&aoa.length>1)ws["!autofilter"]={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:aoa.length-1,c:aoa[0].length-1}})};XLSX.utils.book_append_sheet(wb,ws,name)};
+    const nA=F.A.map.size,nB=F.B.map.size,nd=+$("cmpD").value;
+    add([["สรุปผลเปรียบเทียบเลขมิเตอร์ PEA","",""],["ไฟล์ A",F.A.name,""],["คอลัมน์เลขมิเตอร์ (A)",F.A.hd[F.A.col]||"",""],["ไฟล์ B",F.B.name,""],["คอลัมน์เลขมิเตอร์ (B)",F.B.hd[F.B.col]||"",""],["วันเวลาที่เทียบ",nowStr(),""],["เกณฑ์เลขใกล้เคียง",nd?"ต่างกันไม่เกิน "+nd+" หลัก (รวมสลับหลัก / ขาด-เกินหลัก)":"ไม่ได้หา",""],["","",""],
+      ["รายการ","จำนวน","% ของไฟล์ A / B"],["จำนวนเลขในไฟล์ A (ไม่ซ้ำ)",nA,""],["จำนวนเลขในไฟล์ B (ไม่ซ้ำ)",nB,""],
+      ["✅ ตรงกันทั้งสองไฟล์",R.same.length,pct(R.same.length,nA)+" / "+pct(R.same.length,nB)],
+      ["🔸 ใกล้เคียง (อาจพิมพ์ผิด ควรตรวจซ้ำ)",R.near.length,pct(R.near.length,nA)+" / "+pct(R.near.length,nB)],
+      ["❌ มีแค่ในไฟล์ A",R.a.length,pct(R.a.length,nA)+" ของ A"],["❌ มีแค่ในไฟล์ B",R.b.length,pct(R.b.length,nB)+" ของ B"],["","",""],
+      ["สรุป",R.a.length+R.b.length+R.near.length?"มีเลขที่ไม่ตรงกัน "+(R.a.length+R.b.length+R.near.length)+" รายการ ดูแท็บ “ผลเทียบทั้งหมด”":"ทั้งสองไฟล์ตรงกันทุกเลข 🎉",""]],"สรุป",[38,48,22]);
+    const all=[["ลำดับ","ผลเทียบ","เลขในไฟล์ A","เลขในไฟล์ B","ต่างกัน (หลัก)","ลักษณะ","แถวในไฟล์ A","แถวในไฟล์ B"]];
+    let k=0;
+    R.near.forEach(x=>all.push([++k,"🔸 ใกล้เคียง",x.a.sn,x.b.sn,x.d,x.k,x.a.line,x.b.line]));
+    R.a.forEach(x=>all.push([++k,"❌ มีแค่ไฟล์ A",x.sn,"","","ไม่พบในไฟล์ B",x.line,""]));
+    R.b.forEach(x=>all.push([++k,"❌ มีแค่ไฟล์ B","",x.sn,"","ไม่พบในไฟล์ A","",x.line]));
+    R.same.forEach(x=>all.push([++k,"✅ ตรงกัน",x.a.sn,x.b.sn,0,"",x.a.line,x.b.line]));
+    add(all,"ผลเทียบทั้งหมด",[8,18,18,18,12,26,12,12],1);
+    add([["ลำดับ","เลขมิเตอร์","แถวในไฟล์ A","แถวในไฟล์ B"].concat(F.A.hd.map(h=>"A: "+h))].concat(R.same.map((x,i)=>[i+1,x.a.sn,x.a.line,x.b.line].concat(x.a.cells))),"ตรงกัน",[8,22,12,12],1);
+    if(nd>0)add([["ลำดับ","เลขในไฟล์ A","เลขในไฟล์ B","ต่างกัน (หลัก)","ลักษณะ","แถวในไฟล์ A","แถวในไฟล์ B"]].concat(R.near.map((x,i)=>[i+1,x.a.sn,x.b.sn,x.d,x.k,x.a.line,x.b.line])),"ใกล้เคียง",[8,22,22,12,28,12,12],1);
+    add([["ลำดับ","เลขมิเตอร์","แถวในไฟล์ A"].concat(F.A.hd)].concat(R.a.map((x,i)=>[i+1,x.sn,x.line].concat(x.cells))),"มีแค่ไฟล์ A",[8,22,12],1);
+    add([["ลำดับ","เลขมิเตอร์","แถวในไฟล์ B"].concat(F.B.hd)].concat(R.b.map((x,i)=>[i+1,x.sn,x.line].concat(x.cells))),"มีแค่ไฟล์ B",[8,22,12],1);
+    return {buf:XLSX.write(wb,{bookType:"xlsx",type:"array"}),name:"ผลเทียบมิเตอร์-"+stamp()+".xlsx"};
+  }
   $("cmpExp").onclick=()=>{
     if(!R)return;
-    try{
-      const wb=XLSX.utils.book_new(),add=(aoa,name,cols)=>{const ws=XLSX.utils.aoa_to_sheet(aoa);if(cols)ws["!cols"]=cols.map(w=>({wch:w}));XLSX.utils.book_append_sheet(wb,ws,name)};
-      add([["สรุปเปรียบเทียบเลขมิเตอร์",""],["ไฟล์ A",F.A.name],["ไฟล์ B",F.B.name],["วันเวลาที่เทียบ",nowStr()],["",""],["จำนวนเลขในไฟล์ A",F.A.map.size],["จำนวนเลขในไฟล์ B",F.B.map.size],["✅ ตรงกัน",R.same.length],["🔸 ใกล้เคียง (อาจพิมพ์ผิด)",R.near.length],["มีแค่ไฟล์ A",R.a.length],["มีแค่ไฟล์ B",R.b.length]],"สรุป",[30,40]);
-      add([["ลำดับ","เลขมิเตอร์","แถวในไฟล์ A","แถวในไฟล์ B"].concat(F.A.hd.map(h=>"A: "+h))].concat(R.same.map((x,i)=>[i+1,x.a.sn,x.a.line,x.b.line].concat(x.a.cells))),"ตรงกัน",[8,22,12,12]);
-      if(+$("cmpD").value>0)add([["ลำดับ","เลขในไฟล์ A","เลขในไฟล์ B","ต่างกัน (หลัก)","ลักษณะ","แถวในไฟล์ A","แถวในไฟล์ B"]].concat(R.near.map((x,i)=>[i+1,x.a.sn,x.b.sn,x.d,x.k,x.a.line,x.b.line])),"ใกล้เคียง",[8,22,22,12,28,12,12]);
-      add([["ลำดับ","เลขมิเตอร์","แถวในไฟล์ A"].concat(F.A.hd)].concat(R.a.map((x,i)=>[i+1,x.sn,x.line].concat(x.cells))),"มีแค่ไฟล์ A",[8,22,12]);
-      add([["ลำดับ","เลขมิเตอร์","แถวในไฟล์ B"].concat(F.B.hd)].concat(R.b.map((x,i)=>[i+1,x.sn,x.line].concat(x.cells))),"มีแค่ไฟล์ B",[8,22,12]);
-      blobSave(XLSX.write(wb,{bookType:"xlsx",type:"array"}),"compare-"+stamp()+".xlsx");
-      msg("ส่งออกแล้ว ดูไฟล์ในโฟลเดอร์ดาวน์โหลด","m-ok");
-    }catch(e){msg("ส่งออกไม่ได้ ลองใช้ “คัดลอกสรุป” แทน","m-warn")}
+    try{const r=makeReport();blobSave(r.buf,r.name);msg("ส่งออกแล้ว: "+r.name+" ดูในโฟลเดอร์ดาวน์โหลด","m-ok")}
+    catch(e){msg("ส่งออกไม่ได้ ลองใช้ “คัดลอกสรุป” แทน","m-warn")}
+  };
+  const XT="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+  try{if(navigator.canShare&&navigator.canShare({files:[new File(["x"],"t.xlsx",{type:XT})]}))$("cmpShare").classList.remove("hide")}catch(e){}
+  $("cmpShare").onclick=async()=>{
+    if(!R)return;
+    try{const r=makeReport();await navigator.share({files:[new File([r.buf],r.name,{type:XT})],title:"ผลเทียบเลขมิเตอร์",text:summary().join("\n")})}
+    catch(e){if(e&&e.name==="AbortError")return;msg("แชร์ไม่ได้ ใช้ปุ่มส่งออก Excel แทน","m-warn")}
   };
   window.__cmp={F,get R(){return R},dist,variants};
 })();
